@@ -18,14 +18,31 @@ class FontAtlas;
 using TextureId = std::uint64_t;
 inline constexpr TextureId kAtlasTexture = 0;
 
-/// The one vertex format: draw with `colour × texture(uv)` and straight alpha blending.
-/// No shader tricks are needed, so any renderer (SDL_Renderer, GL, Vulkan, D3D) can draw it.
+/// The one vertex format, drawn with straight alpha blending. Output is
+/// `colour × texture(uv) × coverage`, where coverage is 1 unless the vertex belongs to a shape:
+/// - Plain (text, images, polygons): `shapeHalfSize.x == 0`, coverage 1.
+/// - Shape (rounded rectangles, borders, circles, rounded images): one quad per shape, a pixel
+///   wider than the shape on each side. The fragment shader computes the rounded box's signed
+///   distance at `shapePos` from `shapeHalfSize`, `cornerRadii` and `border`, and uses it as
+///   coverage (anti-aliased edge, optional outline). Solid shapes sample the atlas's white texel.
+/// The shaders in backends/opengl/src/Renderer.cpp and backends/vulkan/shaders/ implement this.
 struct Vertex {
     Vec2 pos;   ///< pixels
-    Vec2 uv;    ///< normalised texture coordinates
+    Vec2 uv;    ///< normalised texture coordinates (texels for the atlas until finish())
     Color color;
+    Vec2 shapePos;                ///< shape: position from the shape's centre, pixels
+    Vec2 shapeHalfSize;           ///< shape: half width/height in pixels; {0, 0} = not a shape
+    float cornerRadii[4] = {};    ///< shape: top-left, top-right, bottom-right, bottom-left (pixels)
+    float border = 0.0f;          ///< shape: outline width in pixels; 0 = filled
 };
-static_assert(sizeof(Vertex) == 20);
+static_assert(sizeof(Vertex) == 56);
+
+/// Radii of a rectangle's four corners, in pixels.
+struct CornerRadii {
+    float topLeft = 0.0f, topRight = 0.0f, bottomRight = 0.0f, bottomLeft = 0.0f;
+    [[nodiscard]] static constexpr CornerRadii all(float r) noexcept { return {r, r, r, r}; }
+    [[nodiscard]] constexpr bool none() const noexcept { return topLeft <= 0 && topRight <= 0 && bottomRight <= 0 && bottomLeft <= 0; }
+};
 
 /// A range of indices drawn with one texture and one scissor rectangle.
 struct DrawCmd {
@@ -73,6 +90,10 @@ public:
     void triangleFilled(Vec2 a, Vec2 b, Vec2 c, Color color);
     /// Convex polygon, any winding.
     void convexFill(std::span<const Vec2> points, Color c);
+    /// A rectangle with its own radius per corner, filled or (with `border` > 0) outlined
+    /// inside `r`. One quad: the shader draws the shape. Radii larger than half the smaller
+    /// side are reduced to it.
+    void roundedRect(Rect r, Color c, CornerRadii radii, float border = 0.0f);
 
     // --- Strokes -------------------------------------------------------------------------------
     /// Outline drawn inside `r`.
@@ -88,6 +109,10 @@ public:
     void textInRect(Font& font, Rect r, Color c, std::string_view utf8, Align align = Align::Left);
     /// uvs are normalised for application textures, texels for kAtlasTexture.
     void image(Rect r, TextureId texture, Vec2 uv0 = {0, 0}, Vec2 uv1 = {1, 1}, Color tint = {255, 255, 255, 255});
+    /// An image cut to a rounded rectangle (anti-aliased edge). Normalised uvs only: not for
+    /// kAtlasTexture.
+    void roundedImage(Rect r, TextureId texture, CornerRadii radii, Vec2 uv0 = {0, 0}, Vec2 uv1 = {1, 1},
+                      Color tint = {255, 255, 255, 255});
 
     // --- Raw access (custom geometry) ------------------------------------------------------------
     /// Appends `vertexCount` vertices and `indexCount` indices for `texture`. Write absolute
@@ -114,9 +139,7 @@ public:
 private:
     void setTexture(TextureId texture);
     void newCommand();
-    void pathRect(Rect r, float rounding, std::uint8_t corners);
-    void pathArc(Vec2 center, float radius, float a0, float a1, int segments);
-    [[nodiscard]] int arcSegments(float radius) const;
+    void shapeQuad(Rect r, Color c, CornerRadii radii, float border, TextureId texture, Vec2 uv0, Vec2 uv1);
 
     std::vector<Vertex> m_vertices;
     std::vector<std::uint32_t> m_indices;
@@ -124,7 +147,6 @@ private:
     std::vector<Rect> m_clipStack;
     float m_alphaScale = 1.0f;
     std::uint32_t m_alphaFrom = 0; ///< first vertex written under m_alphaScale
-    std::vector<Vec2> m_path;    ///< scratch: current outline
     std::vector<Vec2> m_normals; ///< scratch: per-point normals
 };
 

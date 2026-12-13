@@ -116,55 +116,58 @@ DrawList::Reservation DrawList::reserve(std::uint32_t vertexCount, std::uint32_t
     return {m_vertices.data() + base, m_indices.data() + firstIndex, base};
 }
 
-// ---- Paths ---------------------------------------------------------------------------------------
-
-int DrawList::arcSegments(float radius) const {
-    // Segments per quarter circle: keeps the chord error under ~0.3 px.
-    return std::clamp(static_cast<int>(std::ceil(radius * 0.5f)) + 1, 2, 24);
-}
-
-void DrawList::pathArc(Vec2 center, float radius, float a0, float a1, int segments) {
-    for (int i = 0; i <= segments; ++i) {
-        const float a = a0 + (a1 - a0) * static_cast<float>(i) / static_cast<float>(segments);
-        m_path.push_back({center.x + std::cos(a) * radius, center.y + std::sin(a) * radius});
-    }
-}
-
-void DrawList::pathRect(Rect r, float rounding, std::uint8_t corners) {
-    m_path.clear();
-    rounding = std::min(rounding, std::min(r.width(), r.height()) * 0.5f);
-    if (rounding < 0.5f || corners == CornerNone) {
-        m_path.insert(m_path.end(), {r.min, {r.max.x, r.min.y}, r.max, {r.min.x, r.max.y}});
-        return;
-    }
-    constexpr float pi = std::numbers::pi_v<float>;
-    const int seg = arcSegments(rounding);
-    auto corner = [&](bool round, Vec2 sharp, Vec2 center, float a0) {
-        if (round) pathArc(center, rounding, a0, a0 + pi * 0.5f, seg);
-        else m_path.push_back(sharp);
-    };
-    corner(corners & CornerTopLeft, r.min, {r.min.x + rounding, r.min.y + rounding}, pi);
-    corner(corners & CornerTopRight, {r.max.x, r.min.y}, {r.max.x - rounding, r.min.y + rounding}, pi * 1.5f);
-    corner(corners & CornerBottomRight, r.max, {r.max.x - rounding, r.max.y - rounding}, 0.0f);
-    corner(corners & CornerBottomLeft, {r.min.x, r.max.y}, {r.min.x + rounding, r.max.y - rounding}, pi * 0.5f);
-    // When the rounding is half the width or height (pills, circles) one arc ends where the next
-    // begins: drop the repeated points, whose zero-length edges would give the fill and stroke
-    // degenerate normals (visible as seams in translucent shapes).
-    auto same = [](Vec2 a, Vec2 b) { return std::abs(a.x - b.x) < 1e-3f && std::abs(a.y - b.y) < 1e-3f; };
-    m_path.erase(std::unique(m_path.begin(), m_path.end(), same), m_path.end());
-    while (m_path.size() > 1 && same(m_path.front(), m_path.back())) m_path.pop_back();
-}
-
 // ---- Filled shapes ---------------------------------------------------------------------------------
+
+namespace {
+CornerRadii radiiFor(float rounding, std::uint8_t corners) {
+    return {(corners & CornerTopLeft) ? rounding : 0.0f, (corners & CornerTopRight) ? rounding : 0.0f,
+            (corners & CornerBottomRight) ? rounding : 0.0f, (corners & CornerBottomLeft) ? rounding : 0.0f};
+}
+} // namespace
 
 void DrawList::rectFilled(Rect r, Color c, float rounding, std::uint8_t corners) {
     if (r.empty() || c.a == 0) return;
     if (rounding < 0.5f || corners == CornerNone) {
-        rectGradient(r, c, c);
+        rectGradient(r, c, c); // square: 4 vertices with hard, pixel-exact edges
         return;
     }
-    pathRect(r, rounding, corners);
-    convexFill(m_path, c); // convexFill/polyline only touch m_normals, so m_path can be the input
+    roundedRect(r, c, radiiFor(rounding, corners));
+}
+
+void DrawList::shapeQuad(Rect r, Color c, CornerRadii radii, float border, TextureId texture, Vec2 uv0, Vec2 uv1) {
+    const Vec2 half = r.size() * 0.5f;
+    const Vec2 center = r.min + half;
+    const float maxRadius = std::min(half.x, half.y);
+    const float rad[4] = {std::clamp(radii.topLeft, 0.0f, maxRadius), std::clamp(radii.topRight, 0.0f, maxRadius),
+                          std::clamp(radii.bottomRight, 0.0f, maxRadius), std::clamp(radii.bottomLeft, 0.0f, maxRadius)};
+    const float outline = border > 0.0f ? std::min(border, maxRadius * 2.0f) : 0.0f;
+    // One pixel of margin on every side for the anti-aliased edge; uvs are extended to match.
+    const Rect q = r.expand(1.0f);
+    const Vec2 uvPerPixel{(uv1.x - uv0.x) / r.width(), (uv1.y - uv0.y) / r.height()};
+    auto [v, idx, base] = reserve(4, 6, texture);
+    const Vec2 corners[4] = {q.min, {q.max.x, q.min.y}, q.max, {q.min.x, q.max.y}};
+    for (int i = 0; i < 4; ++i) {
+        const Vec2 d = corners[i] - r.min;
+        const Vec2 uv{uv0.x + d.x * uvPerPixel.x, uv0.y + d.y * uvPerPixel.y};
+        v[i] = Vertex{corners[i], uv, c, corners[i] - center, half, {rad[0], rad[1], rad[2], rad[3]}, outline};
+    }
+    const std::uint32_t quad[6] = {0, 1, 2, 0, 2, 3};
+    for (int i = 0; i < 6; ++i) idx[i] = base + quad[i];
+}
+
+void DrawList::roundedRect(Rect r, Color c, CornerRadii radii, float border) {
+    if (r.empty() || c.a == 0) return;
+    const Vec2 white = FontAtlas::whiteTexel();
+    shapeQuad(r, c, radii, border, kAtlasTexture, white, white);
+}
+
+void DrawList::roundedImage(Rect r, TextureId texture, CornerRadii radii, Vec2 uv0, Vec2 uv1, Color tint) {
+    if (r.empty() || tint.a == 0) return;
+    if (radii.none()) {
+        image(r, texture, uv0, uv1, tint);
+        return;
+    }
+    shapeQuad(r, tint, radii, 0.0f, texture, uv0, uv1);
 }
 
 void DrawList::rectGradient(Rect r, Color top, Color bottom) {
@@ -180,10 +183,7 @@ void DrawList::rectGradient(Rect r, Color top, Color bottom) {
 
 void DrawList::circleFilled(Vec2 center, float radius, Color c) {
     if (radius <= 0.0f || c.a == 0) return;
-    m_path.clear();
-    const int seg = arcSegments(radius) * 4;
-    pathArc(center, radius, 0.0f, 2.0f * std::numbers::pi_v<float> * (1.0f - 1.0f / static_cast<float>(seg)), seg - 1);
-    convexFill(m_path, c);
+    roundedRect({center - Vec2{radius, radius}, center + Vec2{radius, radius}}, c, CornerRadii::all(radius));
 }
 
 void DrawList::triangleFilled(Vec2 a, Vec2 b, Vec2 c, Color color) {
@@ -236,17 +236,14 @@ void DrawList::convexFill(std::span<const Vec2> pts, Color c) {
 
 void DrawList::rect(Rect r, Color c, float rounding, float thickness, std::uint8_t corners) {
     if (r.empty() || c.a == 0 || thickness <= 0.0f) return;
-    const float h = thickness * 0.5f;
-    pathRect(r.expand(-h), std::max(0.0f, rounding - h), corners);
-    polyline(m_path, c, thickness, true);
+    roundedRect(r, c, radiiFor(rounding, corners), thickness);
 }
 
 void DrawList::circle(Vec2 center, float radius, Color c, float thickness) {
-    if (radius <= 0.0f || c.a == 0) return;
-    m_path.clear();
-    const int seg = arcSegments(radius) * 4;
-    pathArc(center, radius, 0.0f, 2.0f * std::numbers::pi_v<float> * (1.0f - 1.0f / static_cast<float>(seg)), seg - 1);
-    polyline(m_path, c, thickness, true);
+    if (radius <= 0.0f || c.a == 0 || thickness <= 0.0f) return;
+    // The outline is centred on the radius, as before.
+    const float outer = radius + thickness * 0.5f;
+    roundedRect({center - Vec2{outer, outer}, center + Vec2{outer, outer}}, c, CornerRadii::all(outer), thickness);
 }
 
 void DrawList::line(Vec2 a, Vec2 b, Color c, float thickness) {

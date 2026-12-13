@@ -17,16 +17,30 @@ using namespace gl;
 namespace {
 
 // Shaders: the version line is chosen at runtime (desktop 3.3 core or ES 3.0).
+// Output = colour × texture(uv) × coverage (see knit::Vertex). Coverage is 1 for plain vertices;
+// for shapes it comes from the rounded box's signed distance at the shape position.
 constexpr const char* kVertexBody = R"(
 uniform vec4 uTransform; // xy: scale, zw: translate (pixels -> clip space, y flipped)
 in vec2 aPos;
 in vec2 aUv;
 in vec4 aColor;
+in vec2 aShapePos;
+in vec2 aHalfSize;
+in vec4 aRadii;
+in float aBorder;
 out vec2 vUv;
 out vec4 vColor;
+out vec2 vShapePos;
+out vec2 vHalfSize;
+out vec4 vRadii;
+out float vBorder;
 void main() {
     vUv = aUv;
     vColor = aColor;
+    vShapePos = aShapePos;
+    vHalfSize = aHalfSize;
+    vRadii = aRadii;
+    vBorder = aBorder;
     gl_Position = vec4(aPos * uTransform.xy + uTransform.zw, 0.0, 1.0);
 }
 )";
@@ -35,9 +49,32 @@ constexpr const char* kFragmentBody = R"(
 uniform sampler2D uTexture;
 in vec2 vUv;
 in vec4 vColor;
+in vec2 vShapePos;
+in vec2 vHalfSize;
+in vec4 vRadii;
+in float vBorder;
 out vec4 outColor;
+// Signed distance from p to a box of half-size b with corner radius r (negative inside).
+float roundBox(vec2 p, vec2 b, float r) {
+    vec2 q = abs(p) - b + r;
+    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+}
+float coverage() {
+    if (vHalfSize.x <= 0.0) return 1.0;
+    vec2 p = vShapePos;
+    // This quadrant's corner (y down): radii are top-left, top-right, bottom-right, bottom-left.
+    float r = p.x < 0.0 ? (p.y < 0.0 ? vRadii.x : vRadii.w) : (p.y < 0.0 ? vRadii.y : vRadii.z);
+    float c = clamp(0.5 - roundBox(p, vHalfSize, r), 0.0, 1.0);
+    if (vBorder > 0.0) {
+        vec2 inner = vHalfSize - vBorder;
+        if (inner.x > 0.0 && inner.y > 0.0)
+            c *= clamp(0.5 + roundBox(p, inner, max(r - vBorder, 0.0)), 0.0, 1.0);
+    }
+    return c;
+}
 void main() {
-    outColor = vColor * texture(uTexture, vUv);
+    vec4 c = vColor * texture(uTexture, vUv);
+    outColor = vec4(c.rgb, c.a * coverage());
 }
 )";
 
@@ -45,7 +82,7 @@ void main() {
 constexpr const char* kDesktopHeader = "#version 330 core\n";
 constexpr const char* kEsHeader = "#version 300 es\nprecision highp float;\n";
 
-constexpr GLuint kPos = 0, kUv = 1, kColor = 2; // attribute locations
+constexpr GLuint kPos = 0, kUv = 1, kColor = 2, kShapePos = 3, kHalfSize = 4, kRadii = 5, kBorder = 6; // attribute locations
 
 struct Texture {
     GLuint name = 0;
@@ -119,6 +156,10 @@ struct Renderer::Impl {
         gl.BindAttribLocation(program, kPos, "aPos");
         gl.BindAttribLocation(program, kUv, "aUv");
         gl.BindAttribLocation(program, kColor, "aColor");
+        gl.BindAttribLocation(program, kShapePos, "aShapePos");
+        gl.BindAttribLocation(program, kHalfSize, "aHalfSize");
+        gl.BindAttribLocation(program, kRadii, "aRadii");
+        gl.BindAttribLocation(program, kBorder, "aBorder");
         gl.LinkProgram(program);
         gl.DetachShader(program, vs);
         gl.DetachShader(program, fs);
@@ -157,9 +198,17 @@ struct Renderer::Impl {
         gl.EnableVertexAttribArray(kPos);
         gl.EnableVertexAttribArray(kUv);
         gl.EnableVertexAttribArray(kColor);
+        gl.EnableVertexAttribArray(kShapePos);
+        gl.EnableVertexAttribArray(kHalfSize);
+        gl.EnableVertexAttribArray(kRadii);
+        gl.EnableVertexAttribArray(kBorder);
         gl.VertexAttribPointer(kPos, 2, FLOAT, FALSE_, stride, reinterpret_cast<const void*>(offsetof(Vertex, pos)));
         gl.VertexAttribPointer(kUv, 2, FLOAT, FALSE_, stride, reinterpret_cast<const void*>(offsetof(Vertex, uv)));
         gl.VertexAttribPointer(kColor, 4, UNSIGNED_BYTE, TRUE_, stride, reinterpret_cast<const void*>(offsetof(Vertex, color)));
+        gl.VertexAttribPointer(kShapePos, 2, FLOAT, FALSE_, stride, reinterpret_cast<const void*>(offsetof(Vertex, shapePos)));
+        gl.VertexAttribPointer(kHalfSize, 2, FLOAT, FALSE_, stride, reinterpret_cast<const void*>(offsetof(Vertex, shapeHalfSize)));
+        gl.VertexAttribPointer(kRadii, 4, FLOAT, FALSE_, stride, reinterpret_cast<const void*>(offsetof(Vertex, cornerRadii)));
+        gl.VertexAttribPointer(kBorder, 1, FLOAT, FALSE_, stride, reinterpret_cast<const void*>(offsetof(Vertex, border)));
         gl.BindVertexArray(static_cast<GLuint>(previousVao));
         gl.BindBuffer(ARRAY_BUFFER, static_cast<GLuint>(previousBuffer));
     }

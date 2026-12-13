@@ -64,6 +64,17 @@ Paint culling (done right after): widgets entirely outside their clip (an ancest
 they scroll into view, and a clipping widget out of view skips its subtree. `stats().widgetsCulled`
 counts them. The Scrolling page went from ~23.6k to ~4.5k vertices.
 
+Shader-drawn shapes (done next): rounded rects, borders and circles are one quad each; the
+fragment shader computes the rounded box's signed distance (per-corner radii, optional outline)
+and uses it as coverage, as WebRender does. `knit::Vertex` grew from 20 to 48 bytes (half-size,
+four radii, border; half-size 0 means an ordinary textured vertex; 56 with the image widget's
+`shapePos`), both renderers and the Vulkan
+SPIR-V were updated, and CSS's per-corner radii now reach the GPU unchanged (before, the largest
+radius was applied to every rounded corner). Vertex counts: demo 4.5k → 1.7k, Scrolling page
+4.5k → 2.9k, Buttons page 5.9k → 2.9k; screenshots match the CPU-built shapes. Loom still uses
+the CPU fringes and would need the same change. Option 3 from the vertex-count discussion
+(render scroll content to a texture) stays unneeded unless profiling says otherwise.
+
 Seen while building it (not done yet):
 - No monospace font for code snippets (only Inter ships); no `font-family` property.
 - No pointer cursor on clickable non-buttons (nav items, accent dots); `cursor` isn't a CSS property.

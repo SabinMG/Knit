@@ -168,6 +168,13 @@ target_link_libraries(myapp PRIVATE Knit::retained Knit::opengl)
 The library has no OS, window or graphics calls: the host fills `knit::Input` from its events and
 draws the `DrawData` that `Document::paint()` returns (`examples/demo` shows an SDL3 host).
 
+Rounded rectangles, borders and circles are drawn by the shader, the way browsers' GPU
+renderers do it: each shape is one quad whose fragment shader computes the rounded box's signed
+distance (any radius per corner, optional outline) and uses it as anti-aliased coverage. Every
+`knit::Vertex` is drawn as colour × texture × coverage, where coverage is 1 for text and plain
+images, so rounded images are the same shape quad on the image's texture. A custom renderer
+implements that one formula; the shaders in `backends/` are about 40 lines each.
+
 ## Related
 Loom is the immediate-mode sibling library: the same drawing layer, in a separate repository,
 with no shared code.

@@ -20,15 +20,10 @@ namespace {
 
 Rect scaled(const Rect& r, float s) { return {r.min * s, r.max * s}; }
 
-/// Rounding for DrawList, which takes one radius plus a corner mask: the largest radius,
-/// applied to every corner that has one.
-void rounding(const ComputedStyle& s, float scale, float& radius, std::uint8_t& corners) {
-    radius = std::max({s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius}) * scale;
-    corners = CornerNone;
-    if (s.borderTopLeftRadius > 0) corners |= CornerTopLeft;
-    if (s.borderTopRightRadius > 0) corners |= CornerTopRight;
-    if (s.borderBottomRightRadius > 0) corners |= CornerBottomRight;
-    if (s.borderBottomLeftRadius > 0) corners |= CornerBottomLeft;
+/// The CSS corner radii, in pixels: each corner keeps its own (the shader draws any mix).
+CornerRadii radiiOf(const ComputedStyle& s, float scale) {
+    return {s.borderTopLeftRadius * scale, s.borderTopRightRadius * scale, s.borderBottomRightRadius * scale,
+            s.borderBottomLeftRadius * scale};
 }
 
 } // namespace
@@ -69,16 +64,17 @@ void Document::recordOwnGeometry(Widget& e, const ComputedStyle& s, const Rect& 
     m_scratch.reset(unclipped);
     m_scratch.setAlphaScale(alpha);
 
-    float radius = 0.0f;
-    std::uint8_t corners = CornerNone;
-    rounding(s, m_scale, radius, corners);
-    if (s.backgroundColor.a > 0) m_scratch.rectFilled(box, s.backgroundColor, radius, corners);
+    const CornerRadii radii = radiiOf(s, m_scale);
+    if (s.backgroundColor.a > 0) {
+        if (radii.none()) m_scratch.rectFilled(box, s.backgroundColor); // square: 4 vertices, exact edges
+        else m_scratch.roundedRect(box, s.backgroundColor, radii);
+    }
 
     const float bl = s.borderLeftWidth * m_scale, bt = s.borderTopWidth * m_scale;
     const float br = s.borderRightWidth * m_scale, bb = s.borderBottomWidth * m_scale;
     if (s.borderColor.a > 0 && (bl > 0 || bt > 0 || br > 0 || bb > 0)) {
         if (bl == bt && bt == br && br == bb) {
-            m_scratch.rect(box, s.borderColor, radius, bl, corners);
+            m_scratch.roundedRect(box, s.borderColor, radii, bl);
         } else { // uneven sides: square strips
             if (bt > 0) m_scratch.rectFilled({box.min, {box.max.x, box.min.y + bt}}, s.borderColor);
             if (bb > 0) m_scratch.rectFilled({{box.min.x, box.max.y - bb}, box.max}, s.borderColor);
