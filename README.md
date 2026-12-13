@@ -1,8 +1,8 @@
 # Knit
 
 **Status: in progress.** Widget tree, flexbox layout, cached painting, CSS style sheets,
-events, controls (Button, Toggle, Slider, TextField, ScrollView), `.kui` markup and data binding
-work (M1–M6); Python bindings are next. Roadmap: [docs/plan.md](docs/plan.md).
+events, controls (Button, Toggle, Slider, TextField, ScrollView, Image, SplitView, TreeView, VirtualList), `.kui` markup and data
+binding work (M1–M6); Python bindings come last. Roadmap: [docs/plan.md](docs/plan.md).
 
 ![Knit gallery](docs/images/gallery.png)
 
@@ -218,6 +218,15 @@ distance (any radius per corner, optional outline) and uses it as anti-aliased c
 `knit::Vertex` is drawn as colour × texture × coverage, where coverage is 1 for text and plain
 images, so rounded images are the same shape quad on the image's texture. A custom renderer
 implements that one formula; the shaders in `backends/` are about 40 lines each.
+
+## How it was built
+Knit was designed and directed by its author and implemented with heavy AI assistance (Claude,
+by Anthropic). The author made the decisions: retained mode with CSS and markup instead of
+copying an existing toolkit, the widget hierarchy, pluggable layout, per-widget paint caching,
+the split from the immediate-mode library. The author also steered the work step by step and
+reviewed the results. Every change is checked by headless unit tests, interaction tests that
+drive the gallery, and screenshots of the example apps. Commits made with AI help say so in
+their `Co-Authored-By` lines.
 
 ## Related
 Loom is the immediate-mode sibling library: the same drawing layer, in a separate repository,

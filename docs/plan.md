@@ -120,11 +120,19 @@ Image widgets share one decode and texture. knit_files moved to it (no item cap;
 0.4 ms scroll frames, 34 item widgets). Not done: variable item heights, horizontal lists,
 keeping focus on an item that scrolls out (its widget is reused).
 
+Popups (decided 2026-12-13): no Popup/Menu/Dropdown/Tooltip widget in Knit for now; apps build
+them from existing parts. An absolute-positioned `Widget` appended last to the root draws on top
+and is hit first; place it from the anchor's `globalRect()`; a Capture-phase PointerDown callback
+on the root closes it on outside clicks. It must live at the root (an `overflow: hidden` ancestor
+would clip it; there is no z-index).
+
 Seen while building it (not done yet):
 - No monospace font for code snippets (only Inter ships); no `font-family` property.
 - The gallery had an `.avatar` class already (contacts), which the new images page reused by
   accident; class names in one sheet share one namespace, as in CSS. Scoped sheets would help.
 - No pointer cursor on clickable non-buttons (nav items, accent dots); `cursor` isn't a CSS property.
+- A row of toggles overlaps its labels when the window is narrow at large scales (seen at 3×
+  in a 1400 px window): the switches shrink instead of the row wrapping or the labels cutting.
 - Selectors like `.page-view .knit-scroll-view__content` reach nested ScrollViews too (plain CSS
   behaviour); the gallery uses child selectors. A `::content`-style part selector would read better.
 
