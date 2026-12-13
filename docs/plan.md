@@ -100,6 +100,15 @@ Not done: virtualised rows (every item is a widget; fine for hundreds, not 100k)
 beyond `onExpand`, drop auto-scroll near the edges, type-to-find, a fixed-pixel pane mode for
 SplitView (panes are proportional; a sidebar grows with the window), collapse-to-zero panes.
 
+Example apps (2026-12-13): `knit_photos` (staggered grid + full view) and `knit_files` (file
+browser: lazy folder tree, grid with thumbnails or sortable list, details with image/text
+preview, path bar, filter, context menu and a modal name dialog built from plain widgets).
+Found while building them: `ScrollView::scrollIntoView` read global rects, which postLayout()
+hooks see before new descendants get theirs, so `TreeView::scrollToItem` on new items did
+nothing; it now works from layout boxes (regression test in TreeViewTests). Also: focus() on a
+widget whose `display: none` was just removed is refused until the next style pass (apps focus
+after layout); no flex-wrap (the examples lay out grid rows themselves).
+
 VirtualList (2026-12-13): a ScrollView whose content is as tall as all rows, with only the
 items in view (plus `overscan` rows) as absolutely placed widgets, reused as they scroll out.
 Fixed item size; list or grid (item width → columns). make/bind callbacks; refresh,
@@ -107,7 +116,8 @@ refreshItem, scrollToIndex, indexOf, forEachItem. Supporting changes: `ScrollVie
 (virtual, called when the offset changes, so rows appear in the frame that scrolled);
 `Document::update` styles and lays out again (up to 4 passes) when postLayout() hooks dirty the
 tree, so the frame shows the settled result; `Image::setSource(shared_ptr<ImageSource>)` so many
-Image widgets share one decode and texture. Not done: variable item heights, horizontal lists,
+Image widgets share one decode and texture. knit_files moved to it (no item cap; 50k files:
+0.4 ms scroll frames, 34 item widgets). Not done: variable item heights, horizontal lists,
 keeping focus on an item that scrolls out (its widget is reused).
 
 Seen while building it (not done yet):
