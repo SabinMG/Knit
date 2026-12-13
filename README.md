@@ -179,8 +179,35 @@ Painting is cached per widget. Each widget's own geometry is recorded once. A ch
 only that widget, and widgets that just moved (scrolling, a sibling growing) are copied with an
 offset instead of being redrawn. `doc.stats()` reports `widgetsRepainted` and `widgetsReused`.
 
-Layout is pluggable: `doc.setLayoutEngine(...)` takes any `LayoutEngine`. The built-in flexbox
-engine is the default, and a Yoga adapter can be added later (see `LayoutEngine.hpp`).
+### Layout engines
+Layout is pluggable, and the engine is chosen in code. Two ship with Knit:
+
+| Engine | Target | |
+|---|---|---|
+| Built-in flexbox (default) | `Knit::retained` | no dependencies |
+| [Yoga](https://github.com/facebook/yoga), React Native's engine | `Knit::yoga` | Yoga is found or fetched (`KNIT_BUILD_YOGA`) |
+
+```cpp
+#include <knit/retained/YogaLayout.hpp>                  // link Knit::yoga
+
+doc.setLayoutEngine(makeYogaLayoutEngine());               // this document
+doc.setLayoutEngine(makeFlexLayoutEngine());               // back to the built-in one, any time
+Document::setDefaultLayoutEngine([] { return makeYogaLayoutEngine(); }); // every new document
+```
+Styles, markup and widgets don't change with the engine, and every test suite runs once per
+engine (`knit_tests` and `knit_tests_yoga`, and so on). `knit_gallery --layout yoga` shows the
+gallery laid out by Yoga. The two agree on everything the tests compare, with a few known
+differences (pinned in `tests/YogaLayoutTests.cpp`):
+- `margin: auto` works with Yoga (pushes an item to the far end, or centres it); the built-in
+  engine treats it as 0.
+- Text too wide for its box overflows with Yoga, as in CSS; the built-in engine cuts the box.
+- Items growing from a basis below their `min-width`: Yoga starts from the min size, CSS from
+  the basis, so the shares differ a little.
+- A row sized by its content and too wide for its space: CSS shrinks the items, Yoga doesn't.
+
+On the gallery (1,709 widgets), Yoga's first layout takes 7 ms against 6 ms, and a text change
+0.06 ms against 0.03 ms (Release build). Any other engine plugs in the same way: implement
+`LayoutEngine` (see `LayoutEngine.hpp`).
 
 ## Build
 ```bash
@@ -242,4 +269,6 @@ their `Co-Authored-By` lines.
 
 ## License
 MIT (see `LICENSE`). Vendored: `third_party/stb` (public domain / MIT); `assets/fonts/Inter-*`
-(SIL Open Font License 1.1, see `assets/fonts/Inter-LICENSE.txt`).
+(SIL Open Font License 1.1, see `assets/fonts/Inter-LICENSE.txt`). Fetched at build time when
+not installed: Yoga (MIT) for `Knit::yoga`, SDL3 (zlib) for the examples, doctest (MIT) for the
+tests.

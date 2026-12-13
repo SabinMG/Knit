@@ -120,6 +120,27 @@ Image widgets share one decode and texture. knit_files moved to it (no item cap;
 0.4 ms scroll frames, 34 item widgets). Not done: variable item heights, horizontal lists,
 keeping focus on an item that scrolls out (its widget is reused).
 
+Yoga layout engine (2026-12-13, branch `yoga-layout`): `Knit::yoga` wraps Yoga v3.2.2. Each
+widget's Yoga node lives in its `LayoutData`; a pass syncs dirty widgets (styles through Yoga's
+setters, which ignore unchanged values; children matched by node), calls `YGNodeCalculateLayout`
+and reads back only the nodes Yoga flags. Measured widgets are Yoga leaves with a measure
+function. Details: the root's own size constraints are replaced by the viewport (as in the built-in
+engine); relative offsets are applied after layout (Yoga reads them from the flex-start edge, so
+`top` moved boxes the wrong way in reversed directions); a destroyed widget's node is removed
+from its parent with `YGNodeRemoveChild` first (`YGNodeFree` alone left the parent's layout
+cached); rounding is off by default (`pointScaleFactor` option). Widgets moving between
+documents now drop their layout state (the engines may differ). Every test suite runs twice
+(`knit_add_tests` registers `<suite>_yoga` with `--layout=yoga`); all pass, ASan/UBSan too.
+Comparison scenarios per feature agree; known differences are pinned in YogaLayoutTests (auto
+margins, text overflow, growing from a basis below min-width, no shrinking in content-sized rows).
+Found on the way: the built-in engine treated "no max-height" (infinity) as a limit, measuring
+"at most infinity", so percentage bases inside a growing box collapsed it (fixed, regression
+test). SplitView now uses percentage bases (weight × 100%) with shrinking for the gaps instead of
+growing from a zero basis, so its panes follow the weights with either engine. Cost on the gallery
+(1,709 widgets, Release): first layout 7 ms vs 6, a text change 0.06 ms vs 0.03, a resize 0.19 ms
+vs 0.06. Not done: Yoga features Knit's styles don't expose (flex-wrap, align-content,
+aspect-ratio, baseline), installing `Knit::yoga` when Yoga was fetched.
+
 Popups (decided 2026-12-13): no Popup/Menu/Dropdown/Tooltip widget in Knit for now; apps build
 them from existing parts. An absolute-positioned `Widget` appended last to the root draws on top
 and is hit first; place it from the anchor's `globalRect()`; a Capture-phase PointerDown callback
@@ -137,8 +158,9 @@ Seen while building it (not done yet):
   behaviour); the gallery uses child selectors. A `::content`-style part selector would read better.
 
 **Layout is a pluggable layer** (`include/knit/retained/LayoutEngine.hpp`): `Document::setLayoutEngine()`
-takes any `LayoutEngine`. The built-in `FlexLayoutEngine` is the default; a Yoga adapter can be added
-later as an optional engine (`KNIT_YOGA`, fetched) without touching the rest of the library.
+takes any `LayoutEngine`. The built-in `FlexLayoutEngine` is the default; `Knit::yoga`
+(`KNIT_BUILD_YOGA`, Yoga found or fetched) adds `makeYogaLayoutEngine()` without touching the
+rest of the library, and `Document::setDefaultLayoutEngine` picks the engine for new documents.
 Engines read computed styles, call `measureContent` (MeasureMode matches Yoga's), write rects with
 `setLayout`, keep per-element state in `LayoutData` (owned by the element; a Yoga node fits there),
 and learn about changes only through `layoutDirty` flags + `LayoutData::invalidate()`.
