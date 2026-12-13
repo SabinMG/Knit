@@ -359,3 +359,20 @@ Slider.thick .knit-slider__dragger { width: 20px; height: 20px; top: -5px; margi
     color: var(--muted);
 }
 .key-box:focus { border-color: var(--accent); color: var(--text); }
+
+/* ---- Images page ------------------------------------------------------------------------ */
+.landscape { width: 480px; border-radius: 10px; }
+.fit-row { flex-direction: row; column-gap: 14px; align-items: flex-start; }
+.fit-cell { row-gap: 6px; width: 128px; }
+.fit-box { width: 128px; height: 96px; background-color: var(--field); border-radius: 6px; }
+.pics { column-gap: 16px; }
+.pic { width: 64px; height: 64px; border-radius: 32px; }
+.pic.ringed { padding: 3px; border-width: 2px; border-color: var(--accent); }
+.pic.squircle { border-radius: 16px; }
+.pic.one-corner { border-radius: 0; border-top-left-radius: 28px; }
+.pic.small { width: 32px; height: 32px; border-radius: 16px; }
+.swatch-dark, .swatch-light, .swatch-accent { padding: 14px; border-radius: 10px; }
+.swatch-dark { background-color: #101114; }
+.swatch-light { background-color: #f2f3f5; }
+.swatch-accent { background-color: var(--accent); }
+.generated { width: 256px; height: 160px; border-radius: 8px; }

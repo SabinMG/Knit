@@ -136,6 +136,10 @@ int main(int argc, char** argv) {
         doc.setScale(scale);
         doc.setFontAtlas(&atlas);
         doc.setFontResolver([&](float size, knit::retained::FontWeight weight, knit::retained::FontStyle) { return fonts.get(size, weight); });
+        // Image widgets: Knit decodes, the renderer uploads. The document is destroyed before
+        // the renderer (declared after it), so its textures are released while it still exists.
+        doc.setTextureHost({[&](const knit::ImageData& img) { return renderer.createTexture(img.pixels.data(), img.width, img.height); },
+                            [&](knit::TextureId id) { renderer.destroyTexture(id); }});
         gallery::Gallery ui(doc, KNIT_GALLERY_DIR);
         for (const auto& d : ui.diagnostics()) std::fprintf(stderr, "%d:%d: %s\n", d.line, d.column, d.message.c_str());
         if (!page.empty() && !ui.showPage(page) && !(std::isdigit(static_cast<unsigned char>(page[0])) && ui.showPage(static_cast<std::size_t>(std::stoul(page)))))

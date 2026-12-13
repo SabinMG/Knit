@@ -18,8 +18,8 @@ using knit::Color;
 
 namespace {
 
-constexpr std::array<std::string_view, 11> kPages{"overview", "text",   "buttons", "toggles", "text-input", "layout",
-                                                  "styling",  "scrolling", "binding", "markup",  "events"};
+constexpr std::array<std::string_view, 12> kPages{"overview", "text",      "buttons", "toggles", "text-input", "layout", "styling",
+                                                  "scrolling", "images",   "binding", "markup",     "events"};
 constexpr std::array<std::string_view, 5> kAccents{"blue", "violet", "teal", "amber", "rose"};
 
 std::string fixed(float v, int decimals) {
@@ -98,6 +98,7 @@ struct Gallery::State {
     bool haveStats = false;
     bool skipNextFrame = false;
     std::string typed;
+    unsigned patternSeed = 1;
 
     State(Document& d, std::filesystem::path base) : doc(d), baseDir(std::move(base)) {}
 
@@ -327,6 +328,59 @@ void wireScrolling(const std::shared_ptr<State>& st) {
     }
 }
 
+/// A smooth interference pattern, different for each seed: RGBA pixels made in code.
+knit::ImageData makePattern(int width, int height, unsigned seed) {
+    auto random = [&seed] { // small LCG: the same seed gives the same picture
+        seed = seed * 1664525u + 1013904223u;
+        return static_cast<float>(seed >> 8) / static_cast<float>(1u << 24);
+    };
+    struct Wave { float fx, fy, phase; };
+    std::array<Wave, 3> waves{};
+    for (Wave& w : waves) w = {(random() - 0.5f) * 0.09f, (random() - 0.5f) * 0.09f, random() * 6.283f};
+    const float hue = random();
+    knit::ImageData img;
+    img.width = width;
+    img.height = height;
+    img.pixels.resize(static_cast<std::size_t>(width) * static_cast<std::size_t>(height) * 4);
+    for (int y = 0; y < height; ++y)
+        for (int x = 0; x < width; ++x) {
+            float v = 0.0f;
+            for (const Wave& w : waves) v += std::sin(static_cast<float>(x) * w.fx + static_cast<float>(y) * w.fy + w.phase);
+            const float t = v / 6.0f + 0.5f; // 0..1
+            auto channel = [&](float offset) { // a soft palette around a random hue
+                const float c = 0.5f + 0.5f * std::cos(6.283f * (hue + t * 0.35f + offset));
+                return static_cast<std::uint8_t>(std::lround(70.0f + 130.0f * c * (0.45f + 0.55f * t)));
+            };
+            std::uint8_t* px = &img.pixels[(static_cast<std::size_t>(y) * static_cast<std::size_t>(width) + static_cast<std::size_t>(x)) * 4];
+            px[0] = channel(0.0f);
+            px[1] = channel(0.33f);
+            px[2] = channel(0.67f);
+            px[3] = 255;
+        }
+    return img;
+}
+
+void wireImages(const std::shared_ptr<State>& st) {
+    // Files that failed to load are markup problems too (a wrong path in a .kui).
+    st->root().forEach([&](Widget& w) {
+        if (auto* img = dynamic_cast<Image*>(&w); img && !img->error().empty())
+            st->problems.push_back({0, 0, "image: " + img->error()});
+    });
+    auto* image = st->need<Image>("generated");
+    auto* info = st->need<Label>("pattern-info");
+    if (!image || !info) return;
+    auto regenerate = [s = st.get(), img = image->handle(), lbl = info->handle()] {
+        auto* i = img.as<Image>();
+        auto* l = lbl.as<Label>();
+        if (!i || !l) return;
+        i->setImage(makePattern(256, 160, s->patternSeed));
+        l->setText("seed " + std::to_string(s->patternSeed) + ", 256 × 160 RGBA");
+        ++s->patternSeed;
+    };
+    regenerate();
+    if (auto* b = st->need<Button>("new-pattern")) b->onClick(regenerate);
+}
+
 void wireBinding(const std::shared_ptr<State>& st) {
     for (const std::string& p : st->root().bindTree(st->model)) st->problems.push_back({0, 0, p});
 
@@ -484,6 +538,7 @@ Gallery::Gallery(Document& doc, std::filesystem::path dir) : m_state(std::make_s
     showStageCss(st);
     wireStyling(m_state);
     wireScrolling(m_state);
+    wireImages(m_state);
     wireBinding(m_state);
     wireMarkup(m_state);
     wireEvents(m_state);

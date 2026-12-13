@@ -53,6 +53,11 @@ enum class VerticalAlign : std::uint8_t { Top, Middle, Bottom };
 /// pointer-events: `none` makes an element transparent to the pointer (its children still
 /// take input if they set `auto`; the property is inherited, as in CSS).
 enum class PointerEvents : std::uint8_t { Auto, None };
+/// object-fit: how an Image's picture fills its content box. `fill` stretches; `contain` fits
+/// it inside, keeping its aspect ratio; `cover` fills the box, keeping the ratio and cropping;
+/// `none` keeps its natural size (cropped if larger); `scale-down` is the smaller of none and
+/// contain. Centred, like CSS's default object-position.
+enum class ObjectFit : std::uint8_t { Fill, Contain, Cover, None, ScaleDown };
 
 /// Every style property, once. X(Type, member, "css-name", default, inherited, affectsLayout)
 /// Names and values are standard CSS. Style, ComputedStyle, the cascade, the style sheet parser
@@ -108,7 +113,8 @@ enum class PointerEvents : std::uint8_t { Auto, None };
     X(TextAlign, textAlign, "text-align", TextAlign::Left, true, false)                          \
     X(VerticalAlign, verticalAlign, "vertical-align", VerticalAlign::Top, false, false)          \
     X(PointerEvents, pointerEvents, "pointer-events", PointerEvents::Auto, true, false)          \
-    X(WhiteSpace, whiteSpace, "white-space", WhiteSpace::Normal, true, true)
+    X(WhiteSpace, whiteSpace, "white-space", WhiteSpace::Normal, true, true) \
+    X(ObjectFit, objectFit, "object-fit", ObjectFit::Fill, false, false)
 
 /// Declared style values: each property is either set or not. Used for an element's inline
 /// style (and, later, for the declarations of a style-sheet rule).

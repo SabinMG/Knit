@@ -1,4 +1,5 @@
 #include "knit/retained/Document.hpp"
+#include "knit/retained/widgets/Image.hpp"
 
 #include "knit/Font.hpp"
 #include "knit/detail/Utf8.hpp"
@@ -23,6 +24,61 @@ void Document::setTheme(std::shared_ptr<StyleSheet> theme) {
 Document::~Document() {
     // Detach before members go away so onDetach hooks still see a valid document.
     m_root.setDocument(nullptr);
+    if (m_textureHost.destroy)
+        for (const Upload& u : m_uploads) m_textureHost.destroy(u.texture);
+}
+
+// ---- Images ---------------------------------------------------------------------------------------
+
+void Document::setTextureHost(TextureHost host) {
+    if (m_textureHost.destroy)
+        for (const Upload& u : m_uploads) m_textureHost.destroy(u.texture);
+    m_uploads.clear();
+    m_textureHost = std::move(host);
+    ++m_textureGeneration; // every source uploads again, through the new host
+    invalidatePaint();
+}
+
+std::shared_ptr<ImageSource> Document::image(const std::filesystem::path& path) {
+    std::error_code ec;
+    std::filesystem::path key = std::filesystem::absolute(path, ec);
+    if (ec) key = path;
+    key = key.lexically_normal();
+    if (const auto it = m_images.find(key.string()); it != m_images.end()) return it->second;
+    std::string error;
+    ImageData pixels = ImageData::fromFile(key, &error);
+    auto source = std::make_shared<ImageSource>(std::move(pixels), key, std::move(error));
+    m_images.emplace(key.string(), source);
+    return source;
+}
+
+std::size_t Document::releaseUnusedImages() {
+    return std::erase_if(m_images, [](const auto& entry) { return entry.second.use_count() == 1; });
+}
+
+std::optional<TextureId> Document::textureFor(const std::shared_ptr<ImageSource>& source) {
+    if (!source) return std::nullopt;
+    ImageSource& src = *source;
+    if (src.m_external) return src.m_external;
+    if (src.empty() || !m_textureHost.create) return std::nullopt;
+    if (src.m_texture && src.m_generation == m_textureGeneration) return src.m_texture;
+    if (src.m_pixels.empty() && !src.m_path.empty()) // uploaded to an earlier host: read it again
+        src.m_pixels = ImageData::fromFile(src.m_path);
+    if (src.m_pixels.empty()) return std::nullopt;
+    const TextureId id = m_textureHost.create(src.m_pixels);
+    src.m_texture = id;
+    src.m_generation = m_textureGeneration;
+    if (!src.m_path.empty()) src.m_pixels = {}; // files can be read again; pixels made in code are kept
+    m_uploads.push_back({source, id});            // destroyed once no widget or cache holds the source
+    return id;
+}
+
+void Document::destroyReleasedTextures() {
+    std::erase_if(m_uploads, [this](const Upload& u) {
+        if (!u.source.expired()) return false;
+        if (m_textureHost.destroy) m_textureHost.destroy(u.texture);
+        return true;
+    });
 }
 
 void Document::setLayoutEngine(std::unique_ptr<LayoutEngine> engine) {

@@ -106,6 +106,19 @@ int, a TextField edits a number.
 `ScrollView` scrolls taller content (wheel, draggable bar, nested views pass the wheel on at
 their ends). Children go into `contentContainer()`, which markup does by itself.
 
+`Image` shows a PNG, JPEG, BMP, TGA or GIF file, pixels made in code, or a texture the
+application owns (a 3D viewport render target). With only a width or height set it keeps its
+aspect ratio; `object-fit` (`fill contain cover none scale-down`) places it, and `border-radius`
+rounds the picture. Knit decodes; the host uploads, because the library makes no graphics calls:
+```cpp
+doc.setTextureHost({[&](const knit::ImageData& i) { return renderer.createTexture(i.pixels.data(), i.width, i.height); },
+                    [&](knit::TextureId id) { renderer.destroyTexture(id); }});
+panel.add<Image>("icons/logo.png").addClass("logo");      // <Image src="icons/logo.png"/> in markup
+viewport.add<Image>().setTexture(sceneTarget, {1280, 720}); // drawn as is, never uploaded
+```
+Files are decoded once per document and shared; a texture is uploaded the first time its image is
+painted (images scrolled out of view wait) and destroyed once nothing shows it.
+
 Events go through a capture phase (root → target) and then a bubble phase (target → root), as in
 the DOM. Controls' behaviour runs as default actions, which a callback can `preventDefault()`.
 ```cpp

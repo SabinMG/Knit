@@ -54,7 +54,7 @@ public:
     void render(VkCommandBuffer cmd, std::uint32_t frame, const DrawData& data);
 
     /// Uploads an RGBA8 (bytes R,G,B,A) image owned by the renderer; blocks until uploaded.
-    /// Use the returned id with knit::image() / DrawList::image().
+    /// Use the returned id with DrawList::image() or an Image widget (Image::setTexture).
     TextureId createTexture(const void* rgba, std::uint32_t width, std::uint32_t height);
     /// Makes an application image drawable (e.g. a 3D viewport render target). The view must
     /// stay valid, and be in `layout` whenever the UI is drawn. `sampler` null = linear clamp.

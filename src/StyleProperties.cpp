@@ -192,6 +192,14 @@ bool parse(std::string_view s, WhiteSpace& out) {
     static constexpr std::array<std::pair<const char*, WhiteSpace>, 2> t{{{"normal", WhiteSpace::Normal}, {"nowrap", WhiteSpace::NoWrap}}};
     return parseEnum(s, out, t);
 }
+bool parse(std::string_view s, ObjectFit& out) {
+    static constexpr std::array<std::pair<const char*, ObjectFit>, 5> t{{{"fill", ObjectFit::Fill},
+                                                                          {"contain", ObjectFit::Contain},
+                                                                          {"cover", ObjectFit::Cover},
+                                                                          {"none", ObjectFit::None},
+                                                                          {"scale-down", ObjectFit::ScaleDown}}};
+    return parseEnum(s, out, t);
+}
 bool parse(std::string_view s, FontWeight& out) {
     static constexpr std::array<std::pair<const char*, FontWeight>, 2> t{{{"normal", FontWeight::Normal}, {"bold", FontWeight::Bold}}};
     if (parseEnum(s, out, t)) return true;

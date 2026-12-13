@@ -391,7 +391,12 @@ void Template::instantiateChildren(const Node& n, Widget& parent, const WidgetRe
             continue;
         }
         std::vector<std::string> errors;
-        reg.setAttributes(*e, c.attributes, &errors);
+        // `src` on an element (an Image's file) is relative to this markup file, like imports.
+        auto attrs = c.attributes;
+        for (auto& [attrName, value] : attrs)
+            if (attrName == "src" && !m_base.empty() && std::filesystem::path(value).is_relative())
+                value = (m_base / value).lexically_normal().string();
+        reg.setAttributes(*e, attrs, &errors);
         if (!c.text.empty() && !c.attribute("text")) {
             std::string err;
             if (!reg.setAttribute(*e, "text", c.text, &err)) errors.push_back("text content: " + err);

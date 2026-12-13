@@ -6,6 +6,7 @@ add_executable(knit_tests
     DrawListTests.cpp
     EventTests.cpp
     FontTests.cpp
+    ImageTests.cpp
     LayoutTests.cpp
     MarkupTests.cpp
     PaintTests.cpp
@@ -14,6 +15,7 @@ add_executable(knit_tests
     StyleSheetTests.cpp
     WidgetTests.cpp)
 target_link_libraries(knit_tests PRIVATE Knit::retained doctest::doctest)
-target_compile_definitions(knit_tests PRIVATE KNIT_TEST_FONT_DIR="${KNIT_FONT_DIR}")
+target_compile_definitions(knit_tests PRIVATE KNIT_TEST_FONT_DIR="${KNIT_FONT_DIR}"
+                                              KNIT_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")
 knit_target_options(knit_tests)
 add_test(NAME knit_tests COMMAND knit_tests)

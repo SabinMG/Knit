@@ -44,7 +44,8 @@ set(KNIT_PUBLIC_INCLUDES
 # Static by design: the API has no export macros yet.
 add_library(knit_core STATIC
     src/core/DrawList.cpp
-    src/core/Font.cpp)
+    src/core/Font.cpp
+    src/core/Image.cpp)
 add_library(Knit::core ALIAS knit_core)
 set_target_properties(knit_core PROPERTIES EXPORT_NAME core OUTPUT_NAME knit_core POSITION_INDEPENDENT_CODE ON)
 target_include_directories(knit_core PUBLIC ${KNIT_PUBLIC_INCLUDES})
@@ -70,6 +71,7 @@ add_library(knit_retained STATIC
     src/Theme.cpp
     src/Widget.cpp
     src/widgets/Button.cpp
+    src/widgets/Image.cpp
     src/widgets/Label.cpp
     src/widgets/ScrollView.cpp
     src/widgets/Slider.cpp

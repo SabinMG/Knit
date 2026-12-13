@@ -29,6 +29,44 @@ TEST_CASE("no diagnostics, navigation") {
     CHECK(g.w("nav-buttons").hasClass("current"));
 }
 
+TEST_CASE("images page: every file loads, and new patterns replace their texture") {
+    // Declared before the document: it calls destroy() for its textures when it goes away.
+    std::vector<knit::TextureId> created, destroyed;
+    knit::TextureId next = 1;
+    G g;
+    g.doc.setTextureHost({[&](const knit::ImageData&) { created.push_back(next); return next++; },
+                          [&](knit::TextureId id) { destroyed.push_back(id); }});
+    g.go("images");
+    int images = 0;
+    g.doc.root().forEach([&](Widget& w) {
+        if (auto* img = dynamic_cast<Image*>(&w)) {
+            ++images;
+            CHECK_MESSAGE(img->error().empty(), img->error());
+            CHECK(img->source());
+        }
+    });
+    CHECK(images == 16);
+    // Uploads happen when an image is first painted: below the fold, nothing uploads yet.
+    g.doc.paint();
+    CHECK(created.size() == 2); // the landscape and the loops icon (shared by several widgets)
+    CHECK(g.text("pattern-info") == "seed 1, 256 × 160 RGBA");
+
+    g.as<ScrollView>("page-view").scrollIntoView(g.w("new-pattern"));
+    g.frame();
+    g.doc.paint();
+    const std::size_t shown = created.size(); // now including the avatar and the first pattern
+    CHECK(shown > 2);
+
+    auto* generated = &g.as<Image>("generated");
+    const ImageSource* before = generated->source().get(); // not a shared_ptr: that would keep it alive
+    g.click(g.w("new-pattern"));
+    CHECK(generated->source().get() != before);
+    CHECK(g.text("pattern-info") == "seed 2, 256 × 160 RGBA");
+    g.doc.paint();
+    CHECK(created.size() == shown + 1);
+    CHECK(destroyed.size() == 1); // the first pattern: nothing shows it any more
+}
+
 TEST_CASE("buttons page") {
     G g; g.go("buttons");
     g.click(g.w("count-button")); g.click(g.w("count-button"));

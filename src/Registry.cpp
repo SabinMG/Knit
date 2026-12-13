@@ -85,6 +85,10 @@ WidgetRegistry::WidgetRegistry() {
         return true;
     };
     add<Label>("Label").attribute<Label>("text", text);
+    add<Image>("Image").attribute<Image>("src", [](Image& i, std::string_view v, std::string*) {
+        i.setSource(std::filesystem::path(std::string(v)));
+        return true;
+    });
     add<Button>("Button").attribute<Button>("text", text);
     add<Toggle>("Toggle")
         .attribute<Toggle>("label", text)

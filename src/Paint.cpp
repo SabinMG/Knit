@@ -39,6 +39,7 @@ const DrawData& Document::paint() {
     m_stats.widgetsRepainted = 0;
     m_stats.widgetsReused = 0;
     m_stats.widgetsCulled = 0;
+    destroyReleasedTextures();
     // Nothing changed: the finished list is still valid. An atlas change (new glyphs, growth)
     // needs the list composed again (uvs are normalised by atlas size), but no re-recording.
     if (!m_needsRepaint && atlas->version() == m_paintedAtlasVersion && atlas == m_drawData.atlas) return m_drawData;

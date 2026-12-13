@@ -75,8 +75,20 @@ radius was applied to every rounded corner). Vertex counts: demo 4.5k → 1.7k, 
 the CPU fringes and would need the same change. Option 3 from the vertex-count discussion
 (render scroll content to a texture) stays unneeded unless profiling says otherwise.
 
+Image widget (done next, 2026-12-12): `knit::ImageData` in core decodes PNG, JPEG, BMP, TGA and
+GIF with a private stb_image; `Image` shows a file (`src`, relative to the .kui in markup), pixels
+made in code, or an application texture. `Document::setTextureHost` is the upload hook (the
+library still makes no graphics calls); `Document::image(path)` caches decoded files; textures
+upload on first paint and are destroyed on the paint after their source is released. CSS
+`object-fit`; `border-radius` rounds the picture through a textured shape quad (`Vertex` gained
+`shapePos`, 48 → 56 bytes, so shapes keep `uv` for their texture). Gallery page "Images" with
+generated sample pictures. Not done: mipmaps (large downscales shimmer), `object-position`,
+tinting monochrome icons with `color`, animated GIFs, async decoding.
+
 Seen while building it (not done yet):
 - No monospace font for code snippets (only Inter ships); no `font-family` property.
+- The gallery had an `.avatar` class already (contacts), which the new images page reused by
+  accident; class names in one sheet share one namespace, as in CSS. Scoped sheets would help.
 - No pointer cursor on clickable non-buttons (nav items, accent dots); `cursor` isn't a CSS property.
 - Selectors like `.page-view .knit-scroll-view__content` reach nested ScrollViews too (plain CSS
   behaviour); the gallery uses child selectors. A `::content`-style part selector would read better.

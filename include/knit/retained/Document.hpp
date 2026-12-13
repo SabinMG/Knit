@@ -2,13 +2,17 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <filesystem>
 #include <functional>
+#include <map>
+#include <optional>
 #include <string>
 #include <memory>
 #include <string_view>
 #include <vector>
 
 #include "knit/DrawList.hpp"
+#include "knit/Image.hpp"
 #include "knit/Input.hpp"
 #include "knit/Math.hpp"
 #include "knit/retained/Widget.hpp"
@@ -22,6 +26,7 @@ namespace knit::retained {
 
 class LayoutEngine;
 class StyleSheet;
+class ImageSource;
 struct PaintCache;
 
 /// What the last Document::update() did: useful to check that idle frames do no work.
@@ -37,6 +42,16 @@ struct UpdateStats {
 /// Picks the font for a logical size and style. Return a font created at exactly that size
 /// (FontAtlas::addFontFromFile(path, size)) for crisp text; cache them, this is called often.
 using FontResolver = std::function<Font*(float size, FontWeight weight, FontStyle style)>;
+
+/// How Image widgets get their pixels onto the GPU: the library never calls the graphics API
+/// itself, so the host uploads decoded images for it. With the bundled renderers:
+///     doc.setTextureHost({[&](const ImageData& i) { return renderer.createTexture(i.pixels.data(), i.width, i.height); },
+///                         [&](TextureId id) { renderer.destroyTexture(id); }});
+/// Until a host is set, images take up their space but draw nothing.
+struct TextureHost {
+    std::function<TextureId(const ImageData&)> create;
+    std::function<void(TextureId)> destroy; ///< optional
+};
 
 /// The root of a retained UI: owns the element tree and runs the per-frame pipeline.
 ///     Document doc;
@@ -141,6 +156,22 @@ public:
         ++m_paintEpoch;
     }
 
+    // ---- Images ---------------------------------------------------------------------------------
+    /// Sets how images are uploaded (see TextureHost). Textures made by the previous host are
+    /// destroyed with it and images are uploaded again through the new one, so call
+    /// setTextureHost({}) before destroying the renderer if the document outlives it.
+    void setTextureHost(TextureHost host);
+    [[nodiscard]] bool hasTextureHost() const noexcept { return static_cast<bool>(m_textureHost.create); }
+    /// The image file at `path`, decoded once and shared by every widget that shows it (a
+    /// failed load is cached too; see ImageSource::error()).
+    [[nodiscard]] std::shared_ptr<ImageSource> image(const std::filesystem::path& path);
+    /// Forgets cached image files no widget uses any more (their textures are destroyed on the
+    /// next paint()). Returns how many were dropped.
+    std::size_t releaseUnusedImages();
+    /// The texture to draw `source` with, uploading it first if needed; nullopt when there is
+    /// no texture host or the image is empty. Used by Image::paintContent().
+    [[nodiscard]] std::optional<TextureId> textureFor(const std::shared_ptr<ImageSource>& source);
+
     /// Replaces the layout engine (the default is makeFlexLayoutEngine()). Engines' per-element
     /// state is dropped and the whole tree is laid out again on the next update().
     void setLayoutEngine(std::unique_ptr<LayoutEngine> engine);
@@ -162,6 +193,7 @@ private:
     void updateHover(Vec2 position);
     void pointerButton(const MouseButtonEvent& b);
     void flushDestroyed();
+    void destroyReleasedTextures();
 
     std::unique_ptr<LayoutEngine> m_layoutEngine;
     Widget m_root;
@@ -193,6 +225,16 @@ private:
     std::function<void(std::string_view)> m_clipboardSet;
     std::string m_clipboard;
     std::uint64_t m_paintedAtlasVersion = 0;
+
+    // Images.
+    TextureHost m_textureHost;
+    std::uint64_t m_textureGeneration = 1; ///< bumped with each new host: older uploads are stale
+    std::map<std::string, std::shared_ptr<ImageSource>, std::less<>> m_images; ///< by normalised path
+    struct Upload {
+        std::weak_ptr<ImageSource> source;
+        TextureId texture = 0;
+    };
+    std::vector<Upload> m_uploads; ///< textures this document made, destroyed when their source goes
     DrawList m_drawList;
     DrawData m_drawData;
 };
