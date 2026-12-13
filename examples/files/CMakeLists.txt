@@ -20,5 +20,5 @@ if(KNIT_BUILD_TESTS)
     target_include_directories(knit_files_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/tests)
     target_compile_definitions(knit_files_tests PRIVATE KNIT_FILES_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
     knit_target_options(knit_files_tests)
-    add_test(NAME knit_files_tests COMMAND knit_files_tests)
+    knit_add_tests(knit_files_tests) # also knit_files_tests_yoga, with the Yoga layout engine
 endif()

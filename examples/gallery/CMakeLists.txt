@@ -2,6 +2,10 @@
 add_executable(knit_gallery main.cpp Gallery.cpp Sdl3Platform.cpp)
 target_link_libraries(knit_gallery PRIVATE Knit::retained Knit::opengl SDL3::SDL3)
 knit_target_options(knit_gallery)
+if(TARGET knit_yoga) # for --layout yoga
+    target_link_libraries(knit_gallery PRIVATE Knit::yoga)
+    target_compile_definitions(knit_gallery PRIVATE KNIT_GALLERY_HAVE_YOGA)
+endif()
 # The .kui / .css files from the source tree, so editing the sheet hot-reloads the running gallery.
 target_compile_definitions(knit_gallery PRIVATE KNIT_GALLERY_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 # The gallery loads <exe dir>/fonts.
@@ -19,5 +23,5 @@ if(KNIT_BUILD_TESTS)
     target_include_directories(knit_gallery_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/tests)
     target_compile_definitions(knit_gallery_tests PRIVATE KNIT_GALLERY_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
     knit_target_options(knit_gallery_tests)
-    add_test(NAME knit_gallery_tests COMMAND knit_gallery_tests)
+    knit_add_tests(knit_gallery_tests) # also knit_gallery_tests_yoga, with the Yoga layout engine
 endif()

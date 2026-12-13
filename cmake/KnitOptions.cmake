@@ -46,3 +46,17 @@ macro(knit_fetch_doctest)
         FetchContent_MakeAvailable(doctest)
     endif()
 endmacro()
+
+# Registers a doctest executable as a CTest test, with the shared main (tests/main.cpp). When
+# Knit::yoga is built, the same tests are registered again with Yoga as the layout engine
+# (`<target>_yoga`, running `<target> --layout=yoga`).
+function(knit_add_tests target)
+    target_sources(${target} PRIVATE ${PROJECT_SOURCE_DIR}/tests/main.cpp)
+    target_include_directories(${target} PRIVATE ${PROJECT_SOURCE_DIR}/tests)
+    add_test(NAME ${target} COMMAND ${target})
+    if(TARGET knit_yoga)
+        target_link_libraries(${target} PRIVATE Knit::yoga)
+        target_compile_definitions(${target} PRIVATE KNIT_TEST_HAVE_YOGA)
+        add_test(NAME ${target}_yoga COMMAND ${target} --layout=yoga)
+    endif()
+endfunction()

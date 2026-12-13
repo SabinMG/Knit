@@ -60,6 +60,9 @@ struct Sim {
     void type(const char* text) { in.addText(text); frame(); }
 };
 
+/// Puts back the default layout engine the test run started with (tests/main.cpp).
+void restoreDefaultLayoutEngine();
+
 inline Widget& box(Widget& parent, float w, float h) {
     auto& e = parent.add<Widget>();
     e.style().width = px(w);

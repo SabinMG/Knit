@@ -1,7 +1,6 @@
 // Headless checks of knit_photos: the real markup, style sheet and Photos.cpp, driven with
 // simulated clicks and keys (no window, no fonts).
 
-#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
 #include <doctest/doctest.h>
 #include "Helpers.hpp"
 #include "Photos.hpp"

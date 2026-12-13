@@ -1,7 +1,6 @@
 knit_fetch_doctest()
 
 add_executable(knit_tests
-    main.cpp
     BindingTests.cpp
     DrawListTests.cpp
     EventTests.cpp
@@ -21,4 +20,7 @@ target_link_libraries(knit_tests PRIVATE Knit::retained doctest::doctest)
 target_compile_definitions(knit_tests PRIVATE KNIT_TEST_FONT_DIR="${KNIT_FONT_DIR}"
                                               KNIT_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")
 knit_target_options(knit_tests)
-add_test(NAME knit_tests COMMAND knit_tests)
+knit_add_tests(knit_tests) # and knit_tests_yoga: every test again with Yoga as the layout engine
+if(TARGET knit_yoga)
+    target_sources(knit_tests PRIVATE YogaLayoutTests.cpp)
+endif()

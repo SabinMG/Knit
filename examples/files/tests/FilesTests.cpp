@@ -1,7 +1,6 @@
 // Headless checks of knit_files: the real markup, style sheet and Files.cpp on a temporary
 // folder tree, driven with simulated clicks and keys (no window, no fonts).
 
-#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
 #include <doctest/doctest.h>
 
 #include <fstream>

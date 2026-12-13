@@ -4,6 +4,9 @@ include(CMakeFindDependencyMacro)
 if(@KNIT_EXPORT_VULKAN@)
     find_dependency(Vulkan) # for Knit::vulkan
 endif()
+if(@KNIT_EXPORT_YOGA@)
+    find_dependency(yoga CONFIG) # for Knit::yoga
+endif()
 
 include("${CMAKE_CURRENT_LIST_DIR}/KnitTargets.cmake")
 set_and_check(Knit_FONT_DIR "@PACKAGE_CMAKE_INSTALL_DATADIR@/Knit/fonts")

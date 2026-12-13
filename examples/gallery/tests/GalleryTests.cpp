@@ -1,7 +1,6 @@
 // Headless checks of the gallery: the real markup, style sheet and Gallery.cpp, driven with
 // simulated clicks and typing (no window, no fonts). Catches broken names, bind paths and wiring.
 
-#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
 #include <doctest/doctest.h>
 #include "Helpers.hpp"
 #include "Gallery.hpp"

@@ -1,12 +1,18 @@
 // knit_gallery: every Knit widget and feature, one page each, drawn with Knit::opengl in SDL3.
 //
-//   knit_gallery [--scale S] [--page id|N] [--light] [--size WxH] [--capture out.png] [--frames N]
+//   knit_gallery [--scale S] [--page id|N] [--light] [--size WxH] [--layout flex|yoga] [--capture out.png] [--frames N]
+//
+// --layout yoga lays the UI out with Yoga (Knit::yoga) instead of the built-in flexbox engine.
 //
 // The UI comes from gallery.kui and pages/*.kui, the look from gallery.css (the copies in the
 // source tree, so editing the style sheet reloads the running gallery; problems are printed),
 // and the behaviour from Gallery.cpp.
 
 #include <SDL3/SDL.h>
+
+#if defined(KNIT_GALLERY_HAVE_YOGA)
+#include <knit/retained/YogaLayout.hpp>
+#endif
 
 #include <algorithm>
 #include <cctype>
@@ -92,6 +98,7 @@ int main(int argc, char** argv) {
     bool light = false;
     int width = 1180, height = 780;
     int frames = 3;
+    std::string layout = "flex";
     for (int i = 1; i < argc; ++i) {
         const std::string a = argv[i];
         if (a == "--scale" && i + 1 < argc) scaleArg = std::stof(argv[++i]);
@@ -100,6 +107,7 @@ int main(int argc, char** argv) {
         else if (a == "--light") light = true;
         else if (a == "--size" && i + 1 < argc) std::sscanf(argv[++i], "%dx%d", &width, &height);
         else if (a == "--frames" && i + 1 < argc) frames = std::stoi(argv[++i]);
+        else if (a == "--layout" && i + 1 < argc) layout = argv[++i];
         else std::fprintf(stderr, "unknown argument: %s\n", argv[i]);
     }
 
@@ -133,6 +141,15 @@ int main(int argc, char** argv) {
         FontCache fonts(atlas, std::filesystem::path(SDL_GetBasePath()) / "fonts");
 
         knit::retained::Document doc;
+        if (layout == "yoga") {
+#if defined(KNIT_GALLERY_HAVE_YOGA)
+            doc.setLayoutEngine(knit::retained::makeYogaLayoutEngine()); // one line picks the engine
+#else
+            throw std::runtime_error("--layout yoga: this build has no Knit::yoga (configure with -DKNIT_BUILD_YOGA=ON)");
+#endif
+        } else if (layout != "flex") {
+            throw std::runtime_error("--layout must be flex or yoga, got " + layout);
+        }
         doc.setScale(scale);
         doc.setFontAtlas(&atlas);
         doc.setFontResolver([&](float size, knit::retained::FontWeight weight, knit::retained::FontStyle) { return fonts.get(size, weight); });

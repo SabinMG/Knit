@@ -2,6 +2,7 @@
 # CSS-subset style sheets and built from code, .kui markup or (later) Python.
 #   Knit::core      math, fonts, draw lists, input (the renderer contract: DrawData)
 #   Knit::retained  widgets, layout, styles, markup, events, data binding
+#   Knit::yoga      optional layout engine over Yoga (Yoga is found or fetched)
 #   Knit::opengl    renderer backend, OpenGL 3.3 / ES 3.0 (no dependencies)
 #   Knit::vulkan    renderer backend, Vulkan 1.3 (optional)
 cmake_minimum_required(VERSION 3.24)
@@ -24,6 +25,7 @@ option(KNIT_INSTALL "Generate install rules and a CMake package" ${KNIT_TOP_LEVE
 option(KNIT_BUILD_OPENGL_BACKEND "Build Knit::opengl (renderer backend, no dependencies)" ${KNIT_TOP_LEVEL})
 option(KNIT_BUILD_VULKAN_BACKEND "Build Knit::vulkan (renderer backend, needs Vulkan)" OFF)
 option(KNIT_VULKAN_USE_VOLK "Vulkan backend: use an existing volk target instead of the loader" OFF)
+option(KNIT_BUILD_YOGA "Build Knit::yoga, a layout engine over Yoga (Yoga is found or fetched)" ${KNIT_TOP_LEVEL})
 option(KNIT_BUILD_DOCS "Add a knit_docs target (API reference with Doxygen, if found)" ${KNIT_TOP_LEVEL})
 
 if(KNIT_TOP_LEVEL)
@@ -89,6 +91,19 @@ target_include_directories(knit_retained
 target_link_libraries(knit_retained PUBLIC knit_core)
 knit_target_options(knit_retained)
 
+# ---- Knit::yoga (optional) -------------------------------------------------------------------
+# The Yoga layout engine, chosen in code with Document::setLayoutEngine(makeYogaLayoutEngine()).
+if(KNIT_BUILD_YOGA)
+    include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/KnitYoga.cmake)
+    knit_find_yoga()
+    add_library(knit_yoga STATIC src/yoga/YogaLayout.cpp)
+    add_library(Knit::yoga ALIAS knit_yoga)
+    set_target_properties(knit_yoga PROPERTIES EXPORT_NAME yoga OUTPUT_NAME knit_yoga POSITION_INDEPENDENT_CODE ON)
+    target_include_directories(knit_yoga PUBLIC ${KNIT_PUBLIC_INCLUDES})
+    target_link_libraries(knit_yoga PUBLIC knit_retained PRIVATE ${KNIT_YOGA_TARGET})
+    knit_target_options(knit_yoga)
+endif()
+
 # ---- Renderer backends (optional; they depend only on Knit::core) ---------------------------
 if(KNIT_BUILD_OPENGL_BACKEND OR KNIT_BUILD_EXAMPLES)
     add_subdirectory(backends/opengl)   # the examples draw with it
@@ -115,7 +130,17 @@ if(KNIT_INSTALL)
     else()
         set(KNIT_EXPORT_VULKAN OFF)
     endif()
-    install(TARGETS knit_core knit_retained EXPORT KnitTargets
+    set(KNIT_INSTALL_TARGETS knit_core knit_retained)
+    set(KNIT_EXPORT_YOGA OFF)
+    if(KNIT_BUILD_YOGA)
+        if(KNIT_YOGA_IMPORTED)
+            list(APPEND KNIT_INSTALL_TARGETS knit_yoga)
+            set(KNIT_EXPORT_YOGA ON)
+        else()
+            message(STATUS "Knit: Knit::yoga is not installed (it uses a fetched Yoga; install Yoga to package it)")
+        endif()
+    endif()
+    install(TARGETS ${KNIT_INSTALL_TARGETS} EXPORT KnitTargets
         ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
         INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
