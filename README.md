@@ -230,10 +230,6 @@ reviewed the results. Every change is checked by headless unit tests, interactio
 drive the gallery, and screenshots of the example apps. Commits made with AI help say so in
 their `Co-Authored-By` lines.
 
-## Related
-Loom is the immediate-mode sibling library: the same drawing layer, in a separate repository,
-with no shared code.
-
 ## License
 MIT (see `LICENSE`). Vendored: `third_party/stb` (public domain / MIT); `assets/fonts/Inter-*`
 (SIL Open Font License 1.1, see `assets/fonts/Inter-LICENSE.txt`).
