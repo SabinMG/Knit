@@ -376,3 +376,21 @@ Slider.thick .knit-slider__dragger { width: 20px; height: 20px; top: -5px; margi
 .swatch-light { background-color: #f2f3f5; }
 .swatch-accent { background-color: var(--accent); }
 .generated { width: 256px; height: 160px; border-radius: 8px; }
+
+/* ---- Trees and splits ---------------------------------------------------------------------- */
+.tree-split { height: 300px; flex-grow: 0; background-color: var(--line); border-radius: 8px; }
+.outline { background-color: var(--field); border-top-left-radius: 8px; border-bottom-left-radius: 8px; padding: 4px; }
+.tree-details { background-color: var(--card); padding: 14px 16px; row-gap: 4px; border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
+.detail-label { font-size: 11px; color: var(--faint); margin-top: 8px; }
+.detail-value { white-space: normal; }
+.tree-buttons { margin-top: auto; }
+.knit-tree-item__label { color: var(--text); }
+.knit-tree-item__arrow { color: var(--faint); }
+.knit-tree-item__row:hover { background-color: var(--raised); }
+.knit-tree-item--selected > .knit-tree-item__row { background-color: var(--accent-soft); }
+.knit-tree-item--selected > .knit-tree-item__row > .knit-tree-item__label { color: var(--accent-text); }
+TreeView:focus .knit-tree-item--current > .knit-tree-item__row { border-color: var(--accent); }
+.knit-tree-view__drop-indicator { background-color: var(--accent); }
+.knit-tree-item--drop-target > .knit-tree-item__row { background-color: var(--accent-soft); }
+.nested-split { height: 220px; flex-grow: 0; }
+.split-pane { background-color: var(--field); border-radius: 8px; align-items: center; justify-content: center; border-width: 1px; border-color: var(--line); }

@@ -173,3 +173,40 @@ TEST_CASE("theme, accent, scrolling") {
     const auto lr = g.w("long-list").globalRect(), rr = row.globalRect();
     CHECK(rr.min.y >= lr.min.y - 0.5f); CHECK(rr.max.y <= lr.max.y + 0.5f);
 }
+
+TEST_CASE("trees page: selection, add, rename, delete") {
+    G g;
+    g.go("trees");
+    auto& tree = g.as<TreeView>("outline");
+    TreeItem& world = tree.item(0);
+    TreeItem& buildings = world.item(1);
+    g.click(buildings.row());
+    CHECK(g.text("tree-selection") == "Buildings");
+
+    g.click(g.w("tree-add"));
+    REQUIRE(buildings.itemCount() == 4);
+    TreeItem& added = buildings.item(3);
+    CHECK(added.text() == "New item 1");
+    CHECK(tree.selectedItems() == std::vector<TreeItem*>{&added});
+    CHECK(g.text("tree-selection") == "New item 1");
+
+    g.click(g.w("tree-rename"));
+    REQUIRE(tree.renaming());
+    g.type("Clock tower");
+    g.key(Key::Enter);
+    CHECK(added.text() == "Clock tower");
+    CHECK(g.text("tree-action") == "Renamed \"New item 1\" to \"Clock tower\"");
+
+    // An empty name is refused by the page's onRename.
+    g.click(g.w("tree-rename"));
+    g.key(Key::Backspace);
+    g.key(Key::Enter);
+    CHECK(added.text() == "Clock tower");
+
+    g.click(buildings.row());
+    g.click(g.w("tree-delete"));
+    CHECK(world.itemCount() == 2);
+    CHECK(tree.selectedItems().empty());
+    CHECK(g.text("tree-selection") == "Nothing");
+    CHECK(g.text("tree-action") == "Deleted 1 item");
+}

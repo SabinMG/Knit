@@ -1,0 +1,56 @@
+<!-- Trees and splits page. The tree is written here in markup; Gallery.cpp wires the buttons
+     and shows what the tree reports. -->
+<ui>
+    <Label class="page-title" text="Trees and splits" />
+    <Label class="page-lead" text="TreeView shows a hierarchy with selection, keyboard navigation, rename in place and drag-and-drop. SplitView puts panes side by side; drag the gap between them to resize." />
+
+    <Widget class="section">
+        <Label class="section-title" text="A scene outline" />
+        <Label class="section-text" text="Click, Ctrl+click and Shift+click to select. Arrows move, Left and Right fold. Double-click or Rename to edit a name in place. Drag rows before, after or into others." />
+        <SplitView name="tree-split" class="tree-split" axis="row" weights="1 1">
+            <TreeView name="outline" class="outline" selection="multiple" draggable="true">
+                <TreeItem text="World" expanded="true">
+                    <TreeItem text="Ground" />
+                    <TreeItem text="Buildings" expanded="true">
+                        <TreeItem text="Tower" />
+                        <TreeItem text="Bridge" />
+                        <TreeItem text="Market hall" />
+                    </TreeItem>
+                    <TreeItem text="Lights">
+                        <TreeItem text="Sun" />
+                        <TreeItem text="Street lamp" />
+                    </TreeItem>
+                </TreeItem>
+                <TreeItem text="Cameras" expanded="true">
+                    <TreeItem text="Main camera" />
+                    <TreeItem text="Drone" />
+                </TreeItem>
+            </TreeView>
+            <Widget class="tree-details">
+                <Label class="detail-label" text="SELECTED" />
+                <Label name="tree-selection" class="detail-value" text="Nothing" />
+                <Label class="detail-label" text="LAST ACTION" />
+                <Label name="tree-action" class="detail-value muted" text="None yet" />
+                <Widget class="row tree-buttons">
+                    <Button name="tree-add" text="Add item" />
+                    <Button name="tree-rename" text="Rename" />
+                    <Button name="tree-delete" class="danger" text="Delete" />
+                </Widget>
+            </Widget>
+        </SplitView>
+        <Label class="code" text='tree.onSelectionChange([&amp;] { show(tree.selectedItems()); });
+tree.onDrop([&amp;](const TreeDrop&amp; d) { return scene.reparent(d); });  // false: you apply it' />
+    </Widget>
+
+    <Widget class="section">
+        <Label class="section-title" text="Nested splits" />
+        <Label class="section-text" text="A column split inside a row split, like editor areas. Each gap resizes only its own pair." />
+        <SplitView name="nested-split" class="nested-split" axis="row" weights="2 1">
+            <Widget class="split-pane"><Label class="faint" text="Viewport" /></Widget>
+            <SplitView axis="column" ratio="0.4">
+                <Widget class="split-pane"><Label class="faint" text="Outliner" /></Widget>
+                <Widget class="split-pane"><Label class="faint" text="Properties" /></Widget>
+            </SplitView>
+        </SplitView>
+    </Widget>
+</ui>

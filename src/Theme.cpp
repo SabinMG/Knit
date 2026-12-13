@@ -85,6 +85,27 @@ ScrollView { min-height: 0; }
 }
 .knit-scroll-view__scrollbar:hover { color: rgba(255, 255, 255, 0.38); }
 .knit-scroll-view__scrollbar:active { color: rgba(255, 255, 255, 0.5); }
+
+SplitView { flex-grow: 1; min-width: 0; min-height: 0; }
+.knit-split-view--row { column-gap: 4px; }
+.knit-split-view--column { row-gap: 4px; }
+
+TreeView { flex-grow: 1; }
+.knit-tree-item__row {
+    flex-direction: row; align-items: center; height: 24px; padding-right: 6px;
+    border-radius: 4px; border-width: 1px; border-color: rgba(0, 0, 0, 0); /* the cursor colours it without moving the row */
+}
+.knit-tree-item__row:hover { background-color: rgba(255, 255, 255, 0.05); }
+.knit-tree-item__indent { flex-shrink: 0; }
+.knit-tree-item__arrow { width: 18px; height: 18px; flex-shrink: 0; color: #9a9ca3; }
+.knit-tree-item__arrow:hover { color: #e6e6e6; }
+.knit-tree-item__icon { margin-right: 6px; flex-shrink: 0; color: #b8bac0; }
+.knit-tree-item__label { flex-grow: 1; flex-shrink: 1; min-width: 0; white-space: nowrap; color: #e6e6e6; }
+.knit-tree-item__rename { flex-grow: 1; height: 20px; }
+.knit-tree-item--selected > .knit-tree-item__row { background-color: #2f4f8f; }
+TreeView:focus .knit-tree-item--current > .knit-tree-item__row { border-color: #3d6ee8; }
+.knit-tree-item--drop-target > .knit-tree-item__row { background-color: rgba(61, 110, 232, 0.35); }
+.knit-tree-view__drop-indicator { background-color: #3d6ee8; border-radius: 1px; }
 )CSS";
 
 } // namespace

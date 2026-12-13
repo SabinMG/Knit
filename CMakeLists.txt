@@ -75,9 +75,11 @@ add_library(knit_retained STATIC
     src/widgets/Label.cpp
     src/widgets/ScrollView.cpp
     src/widgets/Slider.cpp
+    src/widgets/SplitView.cpp
     src/widgets/TextField.cpp
     src/widgets/TextWidget.cpp
-    src/widgets/Toggle.cpp)
+    src/widgets/Toggle.cpp
+    src/widgets/TreeView.cpp)
 add_library(Knit::retained ALIAS knit_retained)
 set_target_properties(knit_retained PROPERTIES EXPORT_NAME retained OUTPUT_NAME knit_retained POSITION_INDEPENDENT_CODE ON)
 target_include_directories(knit_retained

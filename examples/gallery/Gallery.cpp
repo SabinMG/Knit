@@ -18,8 +18,8 @@ using knit::Color;
 
 namespace {
 
-constexpr std::array<std::string_view, 12> kPages{"overview", "text",      "buttons", "toggles", "text-input", "layout", "styling",
-                                                  "scrolling", "images",   "binding", "markup",     "events"};
+constexpr std::array<std::string_view, 13> kPages{"overview", "text",      "buttons", "toggles", "text-input", "layout", "styling",
+                                                  "scrolling", "images",   "trees",   "binding", "markup",     "events"};
 constexpr std::array<std::string_view, 5> kAccents{"blue", "violet", "teal", "amber", "rose"};
 
 std::string fixed(float v, int decimals) {
@@ -381,6 +381,77 @@ void wireImages(const std::shared_ptr<State>& st) {
     if (auto* b = st->need<Button>("new-pattern")) b->onClick(regenerate);
 }
 
+void wireTrees(const std::shared_ptr<State>& st) {
+    auto* tree = st->need<TreeView>("outline");
+    auto* selection = st->need<Label>("tree-selection");
+    auto* action = st->need<Label>("tree-action");
+    if (!tree || !selection || !action) return;
+    const WidgetHandle t = tree->handle(), sel = selection->handle(), act = action->handle();
+    auto say = [act](std::string text) {
+        if (auto* l = act.as<Label>()) l->setText(std::move(text));
+    };
+    tree->onSelectionChange([t, sel] {
+        auto* view = t.as<TreeView>();
+        auto* label = sel.as<Label>();
+        if (!view || !label) return;
+        std::string text;
+        for (TreeItem* it : view->selectedItems()) text += (text.empty() ? "" : ", ") + it->text();
+        label->setText(text.empty() ? "Nothing" : text);
+    });
+    tree->onActivate([t](TreeItem& item) {
+        if (auto* view = t.as<TreeView>()) view->beginRename(item);
+    });
+    tree->onRename([say](TreeItem& item, const std::string& text) {
+        if (text.empty()) {
+            say("Rename refused: a name can't be empty");
+            return false;
+        }
+        say("Renamed \"" + item.text() + "\" to \"" + text + "\"");
+        return true;
+    });
+    tree->onDrop([say](const TreeDrop& d) {
+        static constexpr const char* kWhere[] = {"before", "into", "after"};
+        std::string what = d.items.size() == 1 ? "\"" + d.items[0]->text() + "\"" : std::to_string(d.items.size()) + " items";
+        say("Moved " + what + " " + (d.target ? std::string(kWhere[static_cast<int>(d.position)]) + " \"" + d.target->text() + "\""
+                                             : std::string("to the end")));
+        return true; // let the tree move them
+    });
+    tree->onContextMenu([say](TreeItem* item, knit::Vec2) { say(item ? "Context menu for \"" + item->text() + "\"" : "Context menu (empty space)"); });
+
+    if (auto* add = st->need<Button>("tree-add"))
+        add->onClick([t, say, n = std::make_shared<int>(0)] {
+            auto* view = t.as<TreeView>();
+            if (!view) return;
+            const auto selected = view->selectedItems();
+            TreeItem& item = selected.empty() ? view->addItem("New item " + std::to_string(++*n))
+                                              : selected.back()->addItem("New item " + std::to_string(++*n));
+            item.reveal();
+            view->select(item, TreeView::SelectAction::Replace, true);
+            view->scrollToItem(item);
+            say("Added \"" + item.text() + "\"");
+        });
+    if (auto* rename = st->need<Button>("tree-rename"))
+        rename->onClick([t] {
+            auto* view = t.as<TreeView>();
+            if (!view) return;
+            const auto selected = view->selectedItems();
+            if (!selected.empty()) view->beginRename(*selected.back());
+        });
+    if (auto* del = st->need<Button>("tree-delete"))
+        del->onClick([t, say] {
+            auto* view = t.as<TreeView>();
+            if (!view) return;
+            const auto selected = view->selectedItems();
+            if (selected.empty()) return;
+            say("Deleted " + std::to_string(selected.size()) + (selected.size() == 1 ? " item" : " items"));
+            std::vector<WidgetHandle> doomed;
+            for (TreeItem* it : selected) doomed.push_back(it->handle());
+            for (const WidgetHandle& h : doomed) // an item inside a deleted one has already gone with it
+                if (auto* it = h.as<TreeItem>(); it && it->treeView() == view) it->removeFromParent();
+            view->clearSelection(true);
+        });
+}
+
 void wireBinding(const std::shared_ptr<State>& st) {
     for (const std::string& p : st->root().bindTree(st->model)) st->problems.push_back({0, 0, p});
 
@@ -539,6 +610,7 @@ Gallery::Gallery(Document& doc, std::filesystem::path dir) : m_state(std::make_s
     wireStyling(m_state);
     wireScrolling(m_state);
     wireImages(m_state);
+    wireTrees(m_state);
     wireBinding(m_state);
     wireMarkup(m_state);
     wireEvents(m_state);

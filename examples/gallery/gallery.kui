@@ -11,6 +11,7 @@
     <import name="Styling" src="pages/styling.kui" />
     <import name="Scrolling" src="pages/scrolling.kui" />
     <import name="Images" src="pages/images.kui" />
+    <import name="Trees" src="pages/trees.kui" />
     <import name="Binding" src="pages/binding.kui" />
     <import name="Markup" src="pages/markup.kui" />
     <import name="Events" src="pages/events.kui" />
@@ -32,6 +33,7 @@
             <Label class="nav-item" name="nav-text-input" text="Text input" />
             <Label class="nav-item" name="nav-scrolling" text="Scrolling" />
             <Label class="nav-item" name="nav-images" text="Images" />
+            <Label class="nav-item" name="nav-trees" text="Trees and splits" />
             <Label class="nav-group" text="SYSTEM" />
             <Label class="nav-item" name="nav-layout" text="Layout" />
             <Label class="nav-item" name="nav-styling" text="Styling" />
@@ -62,6 +64,7 @@
         <use template="Styling" name="page-styling" class="page hidden" />
         <use template="Scrolling" name="page-scrolling" class="page hidden" />
         <use template="Images" name="page-images" class="page hidden" />
+        <use template="Trees" name="page-trees" class="page hidden" />
         <use template="Binding" name="page-binding" class="page hidden" />
         <use template="Markup" name="page-markup" class="page hidden" />
         <use template="Events" name="page-events" class="page hidden" />

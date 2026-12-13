@@ -119,6 +119,18 @@ viewport.add<Image>().setTexture(sceneTarget, {1280, 720}); // drawn as is, neve
 Files are decoded once per document and shared; a texture is uploaded the first time its image is
 painted (images scrolled out of view wait) and destroyed once nothing shows it.
 
+`SplitView` puts children side by side (or stacked) with relative sizes; dragging the gap between
+two of them resizes them, and nested split views make editor-style layouts. `TreeView` shows a
+hierarchy of `TreeItem`s with single or multiple selection, keyboard navigation, rename in place
+and drag-and-drop. Code that owns the data can veto a drop or a rename, apply it itself and
+rebuild the items:
+```cpp
+auto& split = root.add<SplitView>(SplitView::Axis::Row).setWeights({1, 3});
+auto& tree = split.add<TreeView>().setSelectionMode(TreeView::SelectionMode::Multiple).setDragEnabled(true);
+tree.addItem("Scene").addItem("Cube").setData(cubeId);
+tree.onDrop([&](const TreeDrop& d) { return scene.move(d); });  // true: the tree moves the items too
+```
+
 Events go through a capture phase (root → target) and then a bubble phase (target → root), as in
 the DOM. Controls' behaviour runs as default actions, which a callback can `preventDefault()`.
 ```cpp

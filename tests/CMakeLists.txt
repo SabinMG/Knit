@@ -12,7 +12,9 @@ add_executable(knit_tests
     PaintTests.cpp
     StyleTests.cpp
     ScrollViewTests.cpp
+    SplitViewTests.cpp
     StyleSheetTests.cpp
+    TreeViewTests.cpp
     WidgetTests.cpp)
 target_link_libraries(knit_tests PRIVATE Knit::retained doctest::doctest)
 target_compile_definitions(knit_tests PRIVATE KNIT_TEST_FONT_DIR="${KNIT_FONT_DIR}"

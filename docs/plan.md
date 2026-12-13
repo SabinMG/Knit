@@ -85,6 +85,21 @@ upload on first paint and are destroyed on the paint after their source is relea
 generated sample pictures. Not done: mipmaps (large downscales shimmer), `object-position`,
 tinting monochrome icons with `color`, animated GIFs, async decoding.
 
+SplitView and TreeView (2026-12-13), first needed by RenderEngine's editor and moved here because
+they are generic (the user's rule: generic, reusable widgets go into Knit; engine-specific ones stay
+in the engine). `SplitView`: weighted children (flex-grow, zero basis, the weights split what
+padding leaves), resize by dragging the CSS gap, nested splits, `minPaneSize` as each child's
+min-width/min-height, `onResize` for saving layouts. `TreeView` (a ScrollView): `TreeItem` rows
+(indent, painted chevron, optional icon text, label, room for extra widgets), selection
+none/single/multiple with Ctrl/Shift and a separate range anchor, keyboard (arrows fold and move,
+Home/End, Space, Enter), double-click activates, right-click asks for a context menu, rename in
+place with a TextField (Enter/clicking away commits through `onRename`, Escape cancels),
+drag-and-drop before/into/after rows or onto the empty space (`onDrop` may veto and apply it to
+the app's data). Gallery page "Trees and splits".
+Not done: virtualised rows (every item is a widget; fine for hundreds, not 100k), lazy children
+beyond `onExpand`, drop auto-scroll near the edges, type-to-find, a fixed-pixel pane mode for
+SplitView (panes are proportional; a sidebar grows with the window), collapse-to-zero panes.
+
 Seen while building it (not done yet):
 - No monospace font for code snippets (only Inter ships); no `font-family` property.
 - The gallery had an `.avatar` class already (contacts), which the new images page reused by

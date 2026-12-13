@@ -36,6 +36,30 @@ bool parseFloat(std::string_view v, float& out, std::string* error) {
     return true;
 }
 
+/// "3 1 1" or "0.7, 0.3" → numbers.
+bool parseFloatList(std::string_view v, std::vector<float>& out, std::string* error) {
+    out.clear();
+    std::string token;
+    auto flush = [&]() {
+        if (token.empty()) return true;
+        float f = 0;
+        if (!parseFloat(token, f, error)) return false;
+        out.push_back(f);
+        token.clear();
+        return true;
+    };
+    for (char c : v) {
+        if (c == ' ' || c == ',' || c == '\t') {
+            if (!flush()) return false;
+        } else {
+            token += c;
+        }
+    }
+    if (!flush()) return false;
+    if (out.empty() && error) *error = "expected numbers, got '" + std::string(v) + "'";
+    return !out.empty();
+}
+
 } // namespace
 
 WidgetRegistry::WidgetRegistry() {
@@ -127,6 +151,83 @@ WidgetRegistry::WidgetRegistry() {
         return true;
     };
     add<ScrollView>("ScrollView");
+    add<SplitView>("SplitView")
+        .attribute<SplitView>("axis",
+                              [](SplitView& s, std::string_view v, std::string* err) {
+                                  if (v == "row") s.setAxis(SplitView::Axis::Row);
+                                  else if (v == "column") s.setAxis(SplitView::Axis::Column);
+                                  else {
+                                      if (err) *err = "axis must be row or column, got '" + std::string(v) + "'";
+                                      return false;
+                                  }
+                                  return true;
+                              })
+        .attribute<SplitView>("weights",
+                              [](SplitView& s, std::string_view v, std::string* err) {
+                                  std::vector<float> weights;
+                                  if (!parseFloatList(v, weights, err)) return false;
+                                  s.setWeights(std::move(weights));
+                                  return true;
+                              }, 1)
+        .attribute<SplitView>("ratio",
+                              [](SplitView& s, std::string_view v, std::string* err) {
+                                  float r = 0;
+                                  if (!parseFloat(v, r, err)) return false;
+                                  if (r <= 0.0f || r >= 1.0f) {
+                                      if (err) *err = "ratio must be between 0 and 1, got '" + std::string(v) + "'";
+                                      return false;
+                                  }
+                                  s.setRatio(r);
+                                  return true;
+                              }, 1)
+        .attribute<SplitView>("min-pane-size", [](SplitView& s, std::string_view v, std::string* err) {
+            float size = 0;
+            if (!parseFloat(v, size, err)) return false;
+            s.setMinPaneSize(size);
+            return true;
+        });
+    add<TreeView>("TreeView")
+        .attribute<TreeView>("selection",
+                             [](TreeView& t, std::string_view v, std::string* err) {
+                                 if (v == "none") t.setSelectionMode(TreeView::SelectionMode::None);
+                                 else if (v == "single") t.setSelectionMode(TreeView::SelectionMode::Single);
+                                 else if (v == "multiple") t.setSelectionMode(TreeView::SelectionMode::Multiple);
+                                 else {
+                                     if (err) *err = "selection must be none, single or multiple, got '" + std::string(v) + "'";
+                                     return false;
+                                 }
+                                 return true;
+                             })
+        .attribute<TreeView>("indent",
+                             [](TreeView& t, std::string_view v, std::string* err) {
+                                 float px = 0;
+                                 if (!parseFloat(v, px, err)) return false;
+                                 t.setIndent(px);
+                                 return true;
+                             })
+        .attribute<TreeView>("draggable", [](TreeView& t, std::string_view v, std::string* err) {
+            bool on = false;
+            if (!parseBool(v, on, err)) return false;
+            t.setDragEnabled(on);
+            return true;
+        });
+    add<TreeItem>("TreeItem")
+        .attribute<TreeItem>("text",
+                             [](TreeItem& i, std::string_view v, std::string*) {
+                                 i.setText(std::string(v));
+                                 return true;
+                             })
+        .attribute<TreeItem>("icon",
+                             [](TreeItem& i, std::string_view v, std::string*) {
+                                 i.setIcon(std::string(v));
+                                 return true;
+                             })
+        .attribute<TreeItem>("expanded", [](TreeItem& i, std::string_view v, std::string* err) {
+            bool on = false;
+            if (!parseBool(v, on, err)) return false;
+            i.setExpanded(on);
+            return true;
+        });
     add<TextField>("TextField")
         .attribute<TextField>("value", fieldValue)
         .attribute<TextField>("placeholder", placeholder);
