@@ -1,0 +1,66 @@
+<!-- Knit gallery: the frame. Each page is its own .kui file under pages/, imported here and
+     placed with <use>. The look is in gallery.css; the behaviour in Gallery.cpp. -->
+<ui>
+    <style src="gallery.css" />
+    <import name="Overview" src="pages/overview.kui" />
+    <import name="Text" src="pages/text.kui" />
+    <import name="Buttons" src="pages/buttons.kui" />
+    <import name="Toggles" src="pages/toggles.kui" />
+    <import name="TextInput" src="pages/text-input.kui" />
+    <import name="Layout" src="pages/layout.kui" />
+    <import name="Styling" src="pages/styling.kui" />
+    <import name="Scrolling" src="pages/scrolling.kui" />
+    <import name="Binding" src="pages/binding.kui" />
+    <import name="Markup" src="pages/markup.kui" />
+    <import name="Events" src="pages/events.kui" />
+
+    <Widget class="sidebar">
+        <Widget class="brand">
+            <Widget class="logo"><Widget class="logo-mark" /></Widget>
+            <Label class="brand-name" text="Knit" />
+        </Widget>
+        <Label class="brand-sub" text="Widget gallery" />
+
+        <!-- name="nav-X" shows the page named "page-X". -->
+        <ScrollView class="nav">
+            <Label class="nav-item" name="nav-overview" text="Overview" />
+            <Label class="nav-group" text="WIDGETS" />
+            <Label class="nav-item" name="nav-text" text="Text" />
+            <Label class="nav-item" name="nav-buttons" text="Buttons" />
+            <Label class="nav-item" name="nav-toggles" text="Toggles and sliders" />
+            <Label class="nav-item" name="nav-text-input" text="Text input" />
+            <Label class="nav-item" name="nav-scrolling" text="Scrolling" />
+            <Label class="nav-group" text="SYSTEM" />
+            <Label class="nav-item" name="nav-layout" text="Layout" />
+            <Label class="nav-item" name="nav-styling" text="Styling" />
+            <Label class="nav-item" name="nav-binding" text="Data binding" />
+            <Label class="nav-item" name="nav-markup" text="Markup" />
+            <Label class="nav-item" name="nav-events" text="Events" />
+        </ScrollView>
+
+        <Widget class="sidebar-footer">
+            <Toggle name="light-theme" class="switch" label="Light theme" />
+            <Widget class="accents">
+                <Widget name="accent-blue" class="accent-dot dot-blue current" />
+                <Widget name="accent-violet" class="accent-dot dot-violet" />
+                <Widget name="accent-teal" class="accent-dot dot-teal" />
+                <Widget name="accent-amber" class="accent-dot dot-amber" />
+                <Widget name="accent-rose" class="accent-dot dot-rose" />
+            </Widget>
+        </Widget>
+    </Widget>
+
+    <ScrollView name="page-view" class="page-view">
+        <use template="Overview" name="page-overview" class="page" />
+        <use template="Text" name="page-text" class="page hidden" />
+        <use template="Buttons" name="page-buttons" class="page hidden" />
+        <use template="Toggles" name="page-toggles" class="page hidden" />
+        <use template="TextInput" name="page-text-input" class="page hidden" />
+        <use template="Layout" name="page-layout" class="page hidden" />
+        <use template="Styling" name="page-styling" class="page hidden" />
+        <use template="Scrolling" name="page-scrolling" class="page hidden" />
+        <use template="Binding" name="page-binding" class="page hidden" />
+        <use template="Markup" name="page-markup" class="page hidden" />
+        <use template="Events" name="page-events" class="page hidden" />
+    </ScrollView>
+</ui>

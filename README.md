@@ -1,0 +1,177 @@
+# Knit
+
+**Status: in progress.** Widget tree, flexbox layout, cached painting, CSS style sheets,
+events, controls (Button, Toggle, Slider, TextField, ScrollView), `.kui` markup and data binding
+work (M1–M6); Python bindings are next. Roadmap: [docs/plan.md](docs/plan.md).
+
+![Knit gallery](docs/images/gallery.png)
+
+<sub>`knit_gallery`: one page per widget and feature (text, buttons, toggles and sliders, text input,
+scrolling, layout playground, styling, data binding, markup, events), each with the code that makes
+it. Built from `.kui` files and one CSS sheet (`examples/gallery`), with light and dark themes and
+accent colours done with CSS variables, and live frame costs on the overview.</sub>
+
+| Inspector demo (`knit_demo`) |
+|---|
+| ![Knit demo](docs/images/retained.png) |
+
+A retained-mode C++20 UI library: UI is a tree of widgets, laid out with flexbox, styled with a subset
+of CSS, and built in any of three ways that share one API:
+
+| Way | Status |
+|---|---|
+| C++ code (`add<T>()` builder) | works |
+| CSS style sheets (selectors, cascade, `var()`, hot reload) | works |
+| `.kui` markup (imports, `<use>`/`<set>`, custom types via a registry) | works |
+| Python (`import knit`, nanobind) | planned (M7) |
+
+```cpp
+#include <knit/retained/Retained.hpp>
+using namespace knit::retained;
+
+Document doc;
+doc.setFont(font);                                 // a knit::Font from Knit::core
+auto& panel = doc.root().add<Widget>().addClass("panel");
+panel.style().setPadding(px(8));
+panel.style().rowGap = 4;
+auto& row = panel.add<Widget>().withStyle([](Style& s) {
+    s.flexDirection = FlexDirection::Row;
+    s.justifyContent = Justify::SpaceBetween;
+});
+row.add<Label>("Position").setName("title");
+row.add<Label>("1.0, 2.0, 3.0");
+
+doc.update({width, height});                       // restyles and relayouts only what changed
+renderer.render(doc.paint());                      // any Knit backend; geometry reused when idle
+const knit::Rect& r = doc.root().find<Label>("title")->globalRect();
+```
+
+Style with CSS, from a file or text (or build sheets in code with `sheet->rule(".primary")`):
+```css
+:root { --accent: #3d6ee8; color: #e6e6e6; }
+.row { flex-direction: row; align-items: center; gap: 8px; }
+.button { padding: 6px 14px; border-radius: 6px; text-align: center; vertical-align: middle; }
+.button.primary { background-color: var(--accent); }
+.button:disabled { opacity: 0.4; }
+.panel > Label#title { font-weight: bold; }
+.overlay { pointer-events: none; }
+```
+```cpp
+auto sheet = StyleSheet::fromFile("ui/inspector.css");  // problems: sheet->diagnostics()
+doc.root().addStyleSheet(sheet);
+doc.reloadChangedStyleSheets();                         // hot reload, e.g. twice a second
+button.setStyleProperty("margin", "4px 8px");           // inline style by name (markup, Python)
+```
+Property names and values are standard CSS, but only a subset is supported. A few defaults
+differ from browsers: `flex-direction` defaults to `column` and minimum sizes to 0. Every
+property is listed once in `KNIT_STYLE_PROPERTIES` (`include/knit/retained/Style.hpp`).
+
+Or describe the tree in markup and wire behaviour in code by name or selector:
+```xml
+<ui>
+    <style src="inspector.css" />
+    <import name="VectorRow" src="vector-row.kui" />
+    <Widget class="card">
+        <TextField name="name" placeholder="Name" />
+        <Slider name="scale" min="0.1" max="5" value="1" />
+        <use template="VectorRow"><set target="label" text="Position" /></use>
+        <Button name="save" text="Save" class="primary" />
+    </Widget>
+</ui>
+```
+```cpp
+auto ui = Template::fromFile("inspector.kui");    // problems: ui->diagnostics()
+ui->instantiate(doc.root());                      // as often as you like
+doc.root().queryFirst<Button>("#save")->onClick([&] { save(); });
+for (Widget* item : doc.root().query("#sidebar .item")) { /* ... */ }
+WidgetRegistry::global().add<Swatch>("Swatch").attribute<Swatch>("color", ...); // usable in markup
+```
+Lowercase tags are directives (`ui style import use set`). Capitalised tags are element types
+from the registry.
+
+Bind controls to data instead of wiring callbacks: a `Property<T>` notifies on change, and
+controls bound to it stay in sync both ways (without echo). Bind in code, or by path from markup:
+```cpp
+Model model;                                        // named properties, nested by "."
+auto& scale = model.child("object").add<float>("scale", 1.0f);
+// <Slider bind="object.scale" min="0" max="5" />  <Label bind="object.scale" />
+doc.root().bindTree(model);                         // returns problems (missing paths, ...)
+slider.bind(scale);                                 // or directly in code
+auto sub = scale.subscribe([&] { applyScale(scale.get()); });  // react in C++
+scale = 2.0f;                                       // moves the slider, updates the label
+```
+Types convert through text when they differ: a Label shows any property, a Slider drives an
+int, a TextField edits a number.
+
+`ScrollView` scrolls taller content (wheel, draggable bar, nested views pass the wheel on at
+their ends). Children go into `contentContainer()`, which markup does by itself.
+
+Events go through a capture phase (root → target) and then a bubble phase (target → root), as in
+the DOM. Controls' behaviour runs as default actions, which a callback can `preventDefault()`.
+```cpp
+row.add<Button>("Save", [&] { save(); });
+panel.add<Toggle>("Visible", true).onChange([&](bool on) { setVisible(on); });
+panel.add<Slider>(0.0f, 10.0f, 1.0f).onChange([&](float v) { setScale(v); });
+name.on<ValueChangeEvent<std::string>>([](auto& e) { rename(e.oldValue, e.value); });
+item.on<ClickEvent>([](ClickEvent& e) { e.stopPropagation(); }, Phase::Capture);
+slider.setValue(0.5f, false);       // sync from data without sending a change event
+
+doc.processInput(input);            // each frame, before update(): hover, clicks, keys, text
+platform.applyOutput(doc.output()); // cursor, IME
+```
+- **State in CSS:** hover, active, focus and checked states drive `:hover :active :focus :checked`.
+- **Interaction:** Tab moves focus, and drags keep the pointer.
+- **Safe removal:** callbacks can remove elements, including their own.
+- **Theme:** the controls' look comes from a built-in theme sheet. Any app sheet overrides it (`Document::setTheme`).
+
+`Widget` is the base class of everything and is also the plain container, as in Qt. Controls
+derive from it: `Widget → TextWidget → Label, Button` and `Widget → Toggle, Slider, TextField`.
+Behaviour lives in the subclass. The look of a control's parts comes from child widgets styled
+by CSS (`.knit-slider__track`, `.knit-slider__dragger`, …), so a theme can restyle them without
+C++. Custom controls subclass `WidgetT<MyControl, Widget>` (or `WidgetT<MyControl, TextWidget>`), which
+makes chained setters return `MyControl&`, and override `typeName()`, `paintContent()`,
+`measureContent()` and `defaultAction()` as needed.
+
+Painting is cached per widget. Each widget's own geometry is recorded once. A change re-records
+only that widget, and widgets that just moved (scrolling, a sibling growing) are copied with an
+offset instead of being redrawn. `doc.stats()` reports `widgetsRepainted` and `widgetsReused`.
+
+Layout is pluggable: `doc.setLayoutEngine(...)` takes any `LayoutEngine`. The built-in flexbox
+engine is the default, and a Yoga adapter can be added later (see `LayoutEngine.hpp`).
+
+## Build
+```bash
+cmake -S . -B build
+cmake --build build -j
+ctest --test-dir build          # or ./build/bin/knit_tests (headless)
+./build/bin/knit_gallery [--page layout] [--light] [--scale S] [--capture out.png]
+./build/bin/knit_demo [--scale S] [--ui file.kui] [--scroll px] [--capture out.png]
+```
+SDL3 (demo only) and doctest (tests only) are found or fetched. Options: `KNIT_BUILD_EXAMPLES`,
+`KNIT_BUILD_TESTS`, `KNIT_BUILD_OPENGL_BACKEND`, `KNIT_BUILD_VULKAN_BACKEND` (needs Vulkan),
+`KNIT_WARNINGS`, `KNIT_SANITIZE=address,undefined`, `KNIT_INSTALL`.
+
+Use it from another CMake project:
+```cmake
+add_subdirectory(external/Knit)        # examples and tests stay off; or:
+find_package(Knit 0.1 REQUIRED)        # installed package; also sets Knit_FONT_DIR
+target_link_libraries(myapp PRIVATE Knit::retained Knit::opengl)
+```
+
+| Target | What it is |
+|---|---|
+| `Knit::core` | math, fonts (stb_truetype), draw lists, platform-neutral input; `DrawData` is the renderer contract |
+| `Knit::retained` | widgets, flexbox layout, CSS styles, `.kui` markup, events, data binding |
+| `Knit::opengl` | renderer: OpenGL 3.3 core / ES 3.0, loads GL through your loader, no dependencies |
+| `Knit::vulkan` | renderer: Vulkan 1.3 dynamic rendering (option `KNIT_BUILD_VULKAN_BACKEND`) |
+
+The library has no OS, window or graphics calls: the host fills `knit::Input` from its events and
+draws the `DrawData` that `Document::paint()` returns (`examples/demo` shows an SDL3 host).
+
+## Related
+Loom is the immediate-mode sibling library: the same drawing layer, in a separate repository,
+with no shared code.
+
+## License
+MIT (see `LICENSE`). Vendored: `third_party/stb` (public domain / MIT); `assets/fonts/Inter-*`
+(SIL Open Font License 1.1, see `assets/fonts/Inter-LICENSE.txt`).

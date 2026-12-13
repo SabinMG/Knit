@@ -1,0 +1,37 @@
+<!-- Events page. Gallery.cpp registers capture and bubble handlers and writes the log. -->
+<ui>
+    <Label class="page-title" text="Events" />
+    <Label class="page-lead" text="Events travel down from the root to the target (capture), then back up (bubble). Handlers can stop them on the way, and controls do their work as the default action." />
+
+    <Widget class="section">
+        <Label class="section-title" text="Capture and bubble" />
+        <Label class="section-text" text="Click inside the boxes. Each box has a capture and a bubble handler for clicks; the log shows the order they run in." />
+        <Widget class="columns">
+            <Widget name="ev-outer" class="ev-outer">
+                <Label class="ev-name" text="outer" />
+                <Widget name="ev-middle" class="ev-middle">
+                    <Label class="ev-name" text="middle" />
+                    <Widget name="ev-inner" class="ev-inner">
+                        <Label class="ev-name" text="inner" />
+                    </Widget>
+                </Widget>
+            </Widget>
+            <Widget class="column">
+                <ScrollView name="event-log" class="log" />
+                <Widget class="row">
+                    <Toggle name="stop-middle" label="middle calls stopPropagation()" />
+                    <Widget class="grow" />
+                    <Button name="clear-log" class="small" text="Clear" />
+                </Widget>
+            </Widget>
+        </Widget>
+        <Label class="code" text='box.on&lt;ClickEvent&gt;([](ClickEvent&amp; e) { log("capture", e); }, Phase::Capture);
+box.on&lt;ClickEvent&gt;([](ClickEvent&amp; e) { log("bubble", e); });   // Phase::Bubble by default' />
+    </Widget>
+
+    <Widget class="section">
+        <Label class="section-title" text="Keyboard" />
+        <Label class="section-text" text="A focusable widget gets key and text events. Click the box (or Tab to it) and type." />
+        <Label name="key-box" class="key-box" focusable="true" text="Click here, then type" />
+    </Widget>
+</ui>

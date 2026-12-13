@@ -1,0 +1,55 @@
+<!-- Buttons page. Gallery.cpp counts clicks and runs the segmented control. -->
+<ui>
+    <Label class="page-title" text="Buttons" />
+    <Label class="page-lead" text="A Button is a Label that can be clicked, focused with Tab and pressed with Space or Enter. Every look below is a CSS class on the same widget." />
+
+    <Widget class="section">
+        <Label class="section-title" text="Variants" />
+        <Widget class="row">
+            <Button text="Default" />
+            <Button class="primary" text="Primary" />
+            <Button class="outline" text="Outline" />
+            <Button class="ghost" text="Ghost" />
+            <Button class="danger" text="Delete" />
+            <Button class="primary" text="Disabled" enabled="false" />
+        </Widget>
+        <Label class="code" text='&lt;Button class="primary" text="Primary" /&gt;
+&lt;Button text="Disabled" enabled="false" /&gt;' />
+    </Widget>
+
+    <Widget class="section">
+        <Label class="section-title" text="Shapes and sizes" />
+        <Widget class="row">
+            <Button class="small" text="Small" />
+            <Button text="Medium" />
+            <Button class="large primary" text="Large" />
+            <Button class="pill outline" text="Pill" />
+            <Button class="pill primary" text="Pill" />
+        </Widget>
+        <Label class="code" text='Button.pill { border-radius: 14px; padding: 6px 18px; }' />
+    </Widget>
+
+    <Widget class="section">
+        <Label class="section-title" text="Handling clicks" />
+        <Widget class="row">
+            <Button name="count-button" class="primary" text="Click me" />
+            <Button name="count-reset" class="ghost" text="Reset" />
+            <Label name="count-label" class="muted" text="Not clicked yet." />
+        </Widget>
+        <Label class="code" text='root.find&lt;Button&gt;("count-button")-&gt;onClick([&amp;] {
+    label.setText("Clicked " + std::to_string(++clicks) + " times");
+});' />
+    </Widget>
+
+    <Widget class="section">
+        <Label class="section-title" text="Segmented control" />
+        <Label class="section-text" text="Plain buttons in a row; the current one gets a class." />
+        <Widget name="segmented" class="segmented">
+            <Button text="Day" />
+            <Button class="current" text="Week" />
+            <Button text="Month" />
+            <Button text="Year" />
+        </Widget>
+        <Label name="segmented-label" class="muted" text="Showing: Week" />
+    </Widget>
+</ui>

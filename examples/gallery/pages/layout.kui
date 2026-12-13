@@ -1,0 +1,83 @@
+<!-- Layout page. Gallery.cpp switches the playground's classes. -->
+<ui>
+    <Label class="page-title" text="Layout" />
+    <Label class="page-lead" text="Every widget is a flex container. Knit implements the flexbox properties you know from CSS: direction, justify-content, align-items, grow and shrink, gap, padding, margin and absolute positioning." />
+
+    <Widget class="section">
+        <Label class="section-title" text="Playground" />
+        <Label class="section-text" text="Pick the container's properties; the four blocks move. Each choice is a CSS class on the container." />
+        <Widget class="play-controls">
+            <Widget class="row">
+                <Label class="label-col" text="flex-direction" />
+                <Widget name="pick-dir" class="segmented">
+                    <Button name="dir-row" class="current" text="row" />
+                    <Button name="dir-column" text="column" />
+                </Widget>
+            </Widget>
+            <Widget class="row">
+                <Label class="label-col" text="justify-content" />
+                <Widget name="pick-justify" class="segmented">
+                    <Button name="j-flex-start" class="current" text="flex-start" />
+                    <Button name="j-center" text="center" />
+                    <Button name="j-flex-end" text="flex-end" />
+                    <Button name="j-space-between" text="space-between" />
+                    <Button name="j-space-around" text="space-around" />
+                    <Button name="j-space-evenly" text="space-evenly" />
+                </Widget>
+            </Widget>
+            <Widget class="row">
+                <Label class="label-col" text="align-items" />
+                <Widget name="pick-align" class="segmented">
+                    <Button name="a-flex-start" text="flex-start" />
+                    <Button name="a-center" class="current" text="center" />
+                    <Button name="a-flex-end" text="flex-end" />
+                    <Button name="a-stretch" text="stretch" />
+                </Widget>
+            </Widget>
+            <Widget class="row">
+                <Label class="label-col" text="gap" />
+                <Slider name="gap" class="grow" min="0" max="40" value="8" />
+                <Label name="gap-value" class="value" text="8px" />
+            </Widget>
+        </Widget>
+        <Widget name="stage" class="stage dir-row j-flex-start a-center">
+            <Label class="block b1 h-s" text="1" />
+            <Label class="block b2 h-l" text="2" />
+            <Label class="block b3 h-m" text="3" />
+            <Label class="block b4 h-s" text="4" />
+        </Widget>
+        <Label name="stage-css" class="code" text="" />
+    </Widget>
+
+    <Widget class="section">
+        <Label class="section-title" text="flex-grow" />
+        <Label class="section-text" text="Free space is shared in proportion to flex-grow: here 1, 2 and 3." />
+        <Widget class="grow-row">
+            <Label class="block b1 g1" text="1" />
+            <Label class="block b2 g2" text="2" />
+            <Label class="block b3 g3" text="3" />
+        </Widget>
+    </Widget>
+
+    <Widget class="section">
+        <Label class="section-title" text="Box model and positioning" />
+        <Widget class="columns">
+            <Widget class="column">
+                <Label class="caption" text="margin (green) and padding (amber) around the content" />
+                <Widget class="box-model">
+                    <Widget class="box-margin"><Label class="box-content" text="content" /></Widget>
+                </Widget>
+            </Widget>
+            <Widget class="column">
+                <Label class="caption" text="position: absolute, placed from the card's edges" />
+                <Widget class="abs-card">
+                    <Label class="section-title" text="Inbox" />
+                    <Label class="section-text" text="Badge and button ignore the flow." />
+                    <Label class="abs-badge" text="12" />
+                    <Button class="abs-corner small primary" text="Open" />
+                </Widget>
+            </Widget>
+        </Widget>
+        <Label class="code" text='.abs-badge { position: absolute; top: -8px; right: -8px; }' />
+    </Widget>
+</ui>

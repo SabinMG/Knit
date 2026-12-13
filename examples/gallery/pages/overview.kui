@@ -1,0 +1,53 @@
+<!-- Overview page. The tiles are filled in by Gallery.cpp from the document's statistics. -->
+<ui>
+    <Widget class="hero">
+        <Label class="hero-title" text="Knit" />
+        <Label class="hero-text" text="A retained-mode UI library for C++20. The interface is a tree of widgets, laid out with flexbox, styled with CSS and built from code or markup. Only what changes is styled, laid out and repainted again." />
+    </Widget>
+
+    <Widget class="tiles">
+        <Widget class="tile">
+            <Label name="stat-widgets" class="tile-value" text="0" />
+            <Label class="tile-label" text="widgets in this window" />
+        </Widget>
+        <Widget class="tile">
+            <Label name="stat-vertices" class="tile-value" text="0" />
+            <Label class="tile-label" text="vertices in the last frame" />
+        </Widget>
+        <Widget class="tile">
+            <Label name="stat-change" class="tile-value" text="0" />
+            <Label name="stat-change-detail" class="tile-label" text="repainted by the last change" />
+        </Widget>
+    </Widget>
+
+    <Widget class="section">
+        <Label class="section-title" text="Three ways to build the same tree" />
+        <Label class="section-text" text="Code, markup and (later) Python all use one API, so they mix freely: load a .kui file, then find widgets by name and wire them in C++, or add more in code." />
+        <Widget class="columns">
+            <Widget class="way">
+                <Label class="badge" text="C++" />
+                <Label class="way-title" text="Code" />
+                <Label class="section-text" text="Fluent builders on the widget tree." />
+            </Widget>
+            <Widget class="way">
+                <Label class="badge" text=".kui + .css" />
+                <Label class="way-title" text="Markup" />
+                <Label class="section-text" text="Structure in XML, look in CSS. This gallery is built that way." />
+            </Widget>
+            <Widget class="way">
+                <Label class="badge later" text="planned" />
+                <Label class="way-title" text="Python" />
+                <Label class="section-text" text="Bindings for scripting the same tree." />
+            </Widget>
+        </Widget>
+        <Label class="code" text='auto&amp; panel = root.add&lt;Widget&gt;().addClass("panel");
+panel.add&lt;Label&gt;("Volume");
+panel.add&lt;Slider&gt;(0.0f, 1.0f).bind(volume);
+panel.add&lt;Button&gt;("Apply").addClass("primary").onClick([&amp;] { apply(); });' />
+    </Widget>
+
+    <Widget class="section">
+        <Label class="section-title" text="Try this" />
+        <Label class="section-text" text="Switch the theme and accent colour at the bottom left: both are CSS classes on the root, and every colour in the gallery is a CSS variable. Edit gallery.css while the gallery runs, and it reloads. The tiles above show what each change cost: hovering one button repaints one widget." />
+    </Widget>
+</ui>

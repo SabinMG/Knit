@@ -1,0 +1,140 @@
+/* Knit demo style sheet (CSS subset). Edit while knit_demo runs: it reloads. */
+
+:root {
+    --bg: #1e1f22;
+    --panel: #2b2d31;
+    --field: #1b1c1f;
+    --line: #3a3c42;
+    --text: #e6e6e6;
+    --muted: #9a9ca3;
+    --accent: #3d6ee8;
+
+    background-color: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+}
+
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+
+/* ---- Header ---- */
+.header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    height: 44px;
+    flex-shrink: 0;
+    padding: 0 16px;
+    background-color: var(--panel);
+    border-bottom-width: 1px;
+    border-color: #111214;
+}
+.title { font-size: 16px; font-weight: bold; }
+
+/* ---- Layout ---- */
+.body { flex-direction: row; flex-grow: 1; padding: 16px; gap: 16px; }
+.inspector { flex-grow: 1; }
+/* The inspector scrolls: spacing goes on its content, with room for the scroll bar. */
+.inspector .knit-scroll-view__content { row-gap: 16px; padding-right: 12px; }
+.footer { flex-grow: 1; justify-content: flex-end; }
+
+/* ---- Sidebar ---- */
+.sidebar {
+    width: 200px;
+    flex-shrink: 0;
+    background-color: var(--panel);
+    border-radius: 8px;
+    padding: 8px;
+    row-gap: 2px;
+}
+#items .knit-scroll-view__content { row-gap: 2px; }
+.section-label { font-size: 11px; color: var(--muted); padding: 4px 8px; }
+.item { padding: 6px 10px; border-radius: 4px; }
+.item:hover { background-color: #34363c; }
+.item.selected { background-color: var(--accent); }
+.item.hidden-item { opacity: 0.4; }
+
+/* ---- Cards ---- */
+.card { background-color: var(--panel); border-radius: 8px; padding: 12px; row-gap: 8px; }
+.heading { font-size: 14px; font-weight: bold; margin-bottom: 4px; }
+.row { flex-direction: row; align-items: center; column-gap: 8px; }
+.row-label { width: 72px; color: var(--muted); }
+.grow { flex-grow: 1; }
+.value { width: 36px; text-align: right; vertical-align: middle; }
+Button.danger:hover { background-color: #a33a3a; border-color: #c24b4b; }
+
+.field {
+    flex-direction: row;
+    align-items: center;
+    flex: 1;
+    height: 26px;
+    background-color: var(--field);
+    border-width: 1px;
+    border-color: var(--line);
+    border-radius: 4px;
+    padding-right: 8px;
+    column-gap: 6px;
+    overflow: hidden;
+}
+.field > .axis { width: 3px; align-self: stretch; }
+.x > .axis { background-color: #d9534f; }
+.y > .axis { background-color: #5cb85c; }
+.z > .axis { background-color: #428bca; }
+.field > Label { flex-grow: 1; text-align: right; vertical-align: middle; }
+
+/* ---- justify-content lanes ---- */
+.lane-label { width: 100px; font-size: 12px; color: var(--muted); }
+.lane {
+    flex-direction: row;
+    flex-grow: 1;
+    padding: 4px;
+    background-color: var(--field);
+    border-radius: 4px;
+}
+.lane.flex-start { justify-content: flex-start; }
+.lane.center { justify-content: center; }
+.lane.flex-end { justify-content: flex-end; }
+.lane.space-between { justify-content: space-between; }
+.lane.space-evenly { justify-content: space-evenly; }
+.chip { width: 36px; height: 14px; border-radius: 3px; }
+.chip.a { background-color: #e8a33d; }
+.chip.b { background-color: #3dbde8; }
+.chip.c { background-color: #b03de8; }
+
+/* ---- Buttons and shapes ---- */
+.button {
+    padding: 6px 14px;
+    border-radius: 6px;
+    border-width: 0;
+    text-align: center; vertical-align: middle;
+    background-color: #41434a;
+}
+.button:hover { background-color: #4b4e56; }
+.button:active { background-color: #36383e; }
+.button:focus { border-width: 1px; border-color: #8fb0ff; }
+.button.primary { background-color: var(--accent); }
+.button.primary:hover { background-color: #5582f0; }
+.button.outline {
+    background-color: transparent;
+    border-width: 1px;
+    border-color: var(--accent);
+    color: #8fb0ff;
+}
+.button:disabled { opacity: 0.4; }
+
+.swatch {
+    width: 40px;
+    height: 40px;
+    background-color: #41434a;
+    border-width: 2px;
+    border-color: #6b6e78;
+}
+.r4 { border-radius: 4px; }
+.r10 { border-radius: 10px; }
+.r20 { border-radius: 20px; }
+.leaf {
+    border-width: 0;
+    border-top-left-radius: 16px;
+    border-bottom-right-radius: 16px;
+    background-color: var(--accent);
+}

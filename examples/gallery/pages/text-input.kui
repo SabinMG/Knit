@@ -1,0 +1,39 @@
+<!-- Text input page. -->
+<ui>
+    <Label class="page-title" text="Text input" />
+    <Label class="page-lead" text="TextField edits one line of UTF-8 text: selection with mouse and keyboard, clipboard, word jumps with Ctrl, and a placeholder when empty." />
+
+    <Widget class="section">
+        <Label class="section-title" text="Fields" />
+        <Widget class="row">
+            <Label class="label-col" text="Empty" />
+            <TextField class="grow" placeholder="Type something" />
+        </Widget>
+        <Widget class="row">
+            <Label class="label-col" text="With text" />
+            <TextField class="grow" value="Edit me: double-click selects a word" />
+        </Widget>
+        <Widget class="row">
+            <Label class="label-col" text="Disabled" />
+            <TextField class="grow" value="Read only" enabled="false" />
+        </Widget>
+    </Widget>
+
+    <Widget class="section">
+        <Label class="section-title" text="Change and submit" />
+        <Label class="section-text" text="onChange runs on every edit, onSubmit when Enter is pressed." />
+        <Widget class="row">
+            <Label class="label-col" text="Live" />
+            <TextField name="live-field" class="grow" placeholder="Every key shows below" />
+        </Widget>
+        <Label name="live-echo" class="muted" text="You typed: (nothing)" />
+        <Widget class="row">
+            <Label class="label-col" text="Submit" />
+            <TextField name="submit-field" class="grow" placeholder="Press Enter to add to the list" />
+            <Button name="submit-button" text="Add" />
+        </Widget>
+        <Widget name="submitted" class="column" />
+        <Label class="code" text='field.onChange([&amp;](const std::string&amp; text) { echo.setText("You typed: " + text); });
+field.onSubmit([&amp;](const std::string&amp; text) { list.add&lt;Label&gt;(text); field.setValue(""); });' />
+    </Widget>
+</ui>

@@ -1,0 +1,65 @@
+<!-- Styling page. -->
+<ui>
+    <Label class="page-title" text="Styling" />
+    <Label class="page-lead" text="Style sheets are a subset of CSS: type, class, name (#id) and state selectors, combinators, specificity, custom properties with var(), and inherited text properties." />
+
+    <Widget class="section">
+        <Label class="section-title" text="Borders and corners" />
+        <Widget class="row">
+            <Widget class="swatch r0" />
+            <Widget class="swatch r6" />
+            <Widget class="swatch r14" />
+            <Widget class="swatch r27" />
+            <Widget class="swatch ring" />
+            <Widget class="swatch leaf" />
+            <Widget class="swatch sides" />
+        </Widget>
+        <Label class="code" text='.leaf { border-top-left-radius: 22px; border-bottom-right-radius: 22px; }
+.sides { border-left-width: 6px; border-color: var(--accent); }' />
+    </Widget>
+
+    <Widget class="section">
+        <Label class="section-title" text="Opacity" />
+        <Widget class="row">
+            <Widget class="op o100" />
+            <Widget class="op o75" />
+            <Widget class="op o50" />
+            <Widget class="op o25" />
+        </Widget>
+    </Widget>
+
+    <Widget class="section">
+        <Label class="section-title" text="States" />
+        <Label class="section-text" text="Rules for :hover, :active, :focus, :disabled and :checked apply while the state lasts. Try each box (the last one takes focus with a click or Tab)." />
+        <Widget class="row">
+            <Label class="state-box hover" text=":hover" />
+            <Label class="state-box press" text=":active (press)" />
+            <Label class="state-box focus" focusable="true" text=":focus" />
+        </Widget>
+        <Label class="code" text='.state-box.hover:hover { background-color: var(--accent-soft); border-color: var(--accent); }' />
+    </Widget>
+
+    <Widget class="section">
+        <Label class="section-title" text="Themes with custom properties" />
+        <Label class="section-text" text="Every colour in this gallery is a variable on the root. The light theme and the accent colours are classes that redefine them, so switching is one class change and the whole tree restyles." />
+        <Widget class="columns">
+            <Widget class="theme-card">
+                <Label class="way-title" text="Current palette" />
+                <Widget class="theme-swatches">
+                    <Widget class="chip bg" /><Widget class="chip card" /><Widget class="chip accent" /><Widget class="chip text" />
+                </Widget>
+                <Label class="caption" text="background, card, accent, text" />
+            </Widget>
+            <Widget class="theme-card">
+                <Label class="way-title" text="Switch here too" />
+                <Widget class="row">
+                    <Button name="theme-dark" class="small" text="Dark" />
+                    <Button name="theme-light" class="small" text="Light" />
+                </Widget>
+            </Widget>
+        </Widget>
+        <Label class="code" text=':root { --accent: #5b7cfa; --card: #212329; }
+.theme-light { --card: #ffffff; }
+.section { background-color: var(--card); }' />
+    </Widget>
+</ui>

@@ -1,0 +1,23 @@
+<!-- Scrolling page. Gallery.cpp fills the lists. -->
+<ui>
+    <Label class="page-title" text="Scrolling" />
+    <Label class="page-lead" text="ScrollView clips its content and scrolls it with the wheel or by dragging the bar. Scrolling moves cached geometry: nothing is laid out or redrawn except the bar." />
+
+    <Widget class="section">
+        <Label class="section-title" text="A long list" />
+        <Label class="section-text" text="Two hundred rows made in code. Type a number and jump to it with scrollIntoView." />
+        <Widget class="row">
+            <TextField name="jump-field" style="width: 90px" placeholder="Row number" value="150" />
+            <Button name="jump-button" class="primary" text="Scroll to row" />
+        </Widget>
+        <ScrollView name="long-list" class="list-box" />
+        <Label class="code" text='list.contentContainer().add&lt;Label&gt;("Row " + std::to_string(i));
+list.scrollIntoView(row);' />
+    </Widget>
+
+    <Widget class="section">
+        <Label class="section-title" text="Nested views" />
+        <Label class="section-text" text="An inner view takes the wheel until it reaches its end, then hands it to the view outside it." />
+        <ScrollView name="nested" class="nested-outer" />
+    </Widget>
+</ui>

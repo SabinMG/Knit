@@ -1,0 +1,11 @@
+<!-- One justify-content lane: set "label" (text) and "lane" (class = the justify value). -->
+<ui>
+    <Widget class="row">
+        <Label name="label" class="lane-label" />
+        <Widget name="lane" class="lane">
+            <Widget class="chip a" />
+            <Widget class="chip b" />
+            <Widget class="chip c" />
+        </Widget>
+    </Widget>
+</ui>

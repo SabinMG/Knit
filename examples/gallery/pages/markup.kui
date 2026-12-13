@@ -1,0 +1,47 @@
+<!-- Markup page. The rows come from contact.kui: three placed here, more added from C++. -->
+<ui>
+    <import name="Contact" src="contact.kui" />
+
+    <Label class="page-title" text="Markup" />
+    <Label class="page-lead" text="A .kui file describes a tree in XML. Capitalised tags are widget types, attributes set their properties, and lowercase directives load style sheets and reuse other files as templates." />
+
+    <Widget class="section">
+        <Label class="section-title" text="Templates" />
+        <Label class="section-text" text="contact.kui is one row. The page places it three times with use and set, and the button instantiates the same file from C++." />
+        <Widget name="contact-list" class="contact-list">
+            <use template="Contact">
+                <set target="initials" text="AL" />
+                <set target="name" text="Ada Lovelace" />
+                <set target="role" text="Analyst" />
+            </use>
+            <use template="Contact">
+                <set target="initials" text="GH" />
+                <set target="name" text="Grace Hopper" />
+                <set target="role" text="Compiler engineer" />
+            </use>
+            <use template="Contact">
+                <set target="initials" text="KJ" />
+                <set target="name" text="Katherine Johnson" />
+                <set target="role" text="Mathematician" />
+            </use>
+        </Widget>
+        <Widget class="row">
+            <Button name="add-contact" class="primary" text="Add a contact from C++" />
+            <Label name="contact-count" class="muted" text="" />
+        </Widget>
+        <Label class="code" text='&lt;import name="Contact" src="contact.kui" /&gt;
+&lt;use template="Contact"&gt;
+    &lt;set target="name" text="Ada Lovelace" /&gt;
+    &lt;set target="role" text="Analyst" /&gt;
+&lt;/use&gt;' />
+        <Label class="code" text='auto contact = Template::fromFile("contact.kui");
+contact-&gt;instantiate(list);    // the same file, from code' />
+    </Widget>
+
+    <Widget class="section">
+        <Label class="section-title" text="Finding widgets" />
+        <Label class="section-text" text="Markup gives the structure; code finds widgets by name or CSS selector and adds behaviour." />
+        <Label class="code" text='root.find&lt;Button&gt;("add-contact")-&gt;onClick(...);
+for (Widget* row : root.query("#contact-list .contact")) ...' />
+    </Widget>
+</ui>

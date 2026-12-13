@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  linux:
+    name: Linux (${{ matrix.compiler }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Vulkan (headers, loader, Mesa lavapipe, validation layers)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libvulkan-dev mesa-vulkan-drivers vulkan-validationlayers
+
+      - name: Configure
+        run: |
+          if [ "${{ matrix.compiler }}" = clang ]; then export CXX=clang++; else export CXX=g++; fi
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DKNIT_BUILD_DOCS=OFF \
+                -DKNIT_BUILD_EXAMPLES=OFF -DKNIT_BUILD_OPENGL_BACKEND=ON -DKNIT_BUILD_VULKAN_BACKEND=ON
+
+      - name: Build (core, retained, OpenGL + Vulkan backends, tests)
+        run: cmake --build build -j
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+
+  sanitizers:
+    name: Linux (ASan + UBSan)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=clang++ -DKNIT_BUILD_DOCS=OFF \
+                -DKNIT_BUILD_EXAMPLES=OFF -DKNIT_BUILD_OPENGL_BACKEND=ON -DKNIT_SANITIZE=address,undefined
+      - name: Build
+        run: cmake --build build -j
+      - name: Test
+        env:
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+          UBSAN_OPTIONS: print_stacktrace=1
+        run: ctest --test-dir build --output-on-failure
+
+  windows:
+    name: Windows (MSVC)
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DKNIT_BUILD_DOCS=OFF -DKNIT_BUILD_EXAMPLES=OFF -DKNIT_BUILD_OPENGL_BACKEND=ON
+      - name: Build
+        run: cmake --build build --config Debug -j
+      - name: Test
+        run: ctest --test-dir build -C Debug --output-on-failure
+
+  macos:
+    name: macOS (Apple Clang)
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DKNIT_BUILD_DOCS=OFF \
+                -DKNIT_BUILD_EXAMPLES=OFF -DKNIT_BUILD_OPENGL_BACKEND=ON
+      - name: Build
+        run: cmake --build build -j
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+  docs:
+    name: API reference (Doxygen)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Doxygen
+        run: sudo apt-get update && sudo apt-get install -y doxygen
+      - name: Build the reference
+        run: |
+          cmake -S . -B build -DKNIT_BUILD_EXAMPLES=OFF -DKNIT_BUILD_TESTS=OFF -DKNIT_BUILD_OPENGL_BACKEND=OFF
+          cmake --build build --target knit_docs
+      - name: Upload the reference
+        uses: actions/upload-artifact@v4
+        with:
+          name: knit-api-reference
+          path: build/docs/html

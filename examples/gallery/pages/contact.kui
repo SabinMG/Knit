@@ -1,0 +1,11 @@
+<!-- One contact row. Set "initials", "name" and "role" per instance. -->
+<ui>
+    <Widget class="contact">
+        <Label name="initials" class="avatar" text="?" />
+        <Widget class="grow">
+            <Label name="name" class="contact-name" text="Name" />
+            <Label name="role" class="contact-role" text="Role" />
+        </Widget>
+        <Button name="remove" class="small ghost" text="Remove" />
+    </Widget>
+</ui>

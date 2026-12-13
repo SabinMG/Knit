@@ -1,0 +1,62 @@
+<!-- Text page. Gallery.cpp drives the wrapping width from the slider. -->
+<ui>
+    <Label class="page-title" text="Text" />
+    <Label class="page-lead" text="Labels are sized by their text. Size, weight, colour and alignment come from CSS; long text wraps to the width it gets." />
+
+    <Widget class="section">
+        <Label class="section-title" text="Sizes and weights" />
+        <Widget class="row">
+            <Label class="t11" text="11 px" />
+            <Label class="t13" text="13 px" />
+            <Label class="t16" text="16 px" />
+            <Label class="t20" text="20 px" />
+            <Label class="t28" text="28 px" />
+        </Widget>
+        <Widget class="row">
+            <Label class="t16 w400" text="Regular 400" />
+            <Label class="t16 w600" text="SemiBold 600" />
+        </Widget>
+        <Label class="code" text='.title { font-size: 20px; font-weight: 600; }' />
+    </Widget>
+
+    <Widget class="section">
+        <Label class="section-title" text="Colour" />
+        <Widget class="row">
+            <Label text="Default" />
+            <Label class="muted" text="Muted" />
+            <Label class="faint" text="Faint" />
+            <Label class="c-accent" text="Accent" />
+            <Label class="c-success" text="Success" />
+            <Label class="c-warning" text="Warning" />
+            <Label class="c-danger" text="Danger" />
+        </Widget>
+        <Label class="code" text='.c-accent { color: var(--accent-text); }   /* follows the theme */' />
+    </Widget>
+
+    <Widget class="section">
+        <Label class="section-title" text="Alignment" />
+        <Label class="section-text" text="text-align places text across its box, vertical-align places it down." />
+        <Widget class="columns">
+            <Label class="align-box align-left v-top" text="left, top" />
+            <Label class="align-box align-center v-middle" text="center, middle" />
+            <Label class="align-box align-right v-bottom" text="right, bottom" />
+        </Widget>
+    </Widget>
+
+    <Widget class="section">
+        <Label class="section-title" text="Wrapping" />
+        <Label class="section-text" text="With white-space: normal (the default), text wraps at spaces to fit. Drag the slider to change the box width." />
+        <Widget class="row">
+            <Label class="label-col" text="Width" />
+            <Slider name="wrap-width" class="grow" min="120" max="640" value="360" />
+            <Label name="wrap-width-value" class="value" text="360" />
+        </Widget>
+        <Widget name="wrap-box" class="wrap-box">
+            <Label text="Retained mode keeps the interface between frames. When something changes, only the widgets it touches are styled, measured and drawn again; everything else is copied from the last frame. That is why an idle window costs nothing, and why this paragraph can re-wrap without the rest of the page noticing." />
+        </Widget>
+        <Label class="section-text" text="white-space: nowrap keeps a line whole; overflow: hidden clips what does not fit." />
+        <Label class="clip-box" style="white-space: nowrap" text="This line is far too long for its box and is clipped at the edge." />
+        <Label class="code" text='Lines also break at a newline:
+&lt;Label text="First line&amp;#10;Second line" /&gt;' />
+    </Widget>
+</ui>

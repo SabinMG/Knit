@@ -1,0 +1,9 @@
+<!-- A labelled row of three axis fields. Set "label", "x", "y" and "z" per instance. -->
+<ui>
+    <Widget class="row">
+        <Label name="label" class="row-label" text="Vector" />
+        <Widget class="field x"><Widget class="axis" /><Label name="x" text="0.00" /></Widget>
+        <Widget class="field y"><Widget class="axis" /><Label name="y" text="0.00" /></Widget>
+        <Widget class="field z"><Widget class="axis" /><Label name="z" text="0.00" /></Widget>
+    </Widget>
+</ui>

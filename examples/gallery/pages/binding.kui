@@ -1,0 +1,50 @@
+<!-- Data binding page. The model lives in Gallery.cpp; bind="..." paths are resolved by bindTree. -->
+<ui>
+    <Label class="page-title" text="Data binding" />
+    <Label class="page-lead" text="Controls bound to a Property stay in sync with it both ways. Several controls can share one property, and C++ code can subscribe to it." />
+
+    <Widget class="section">
+        <Label class="section-title" text="One property, many views" />
+        <Label class="section-text" text="Each row is bound to one property of the model. Change any control and the others follow." />
+        <Widget class="bind-grid">
+            <Widget class="row">
+                <Label class="label-col" text="player.name" />
+                <TextField class="grow" bind="player.name" />
+                <Label class="label-col" bind="player.name" />
+            </Widget>
+            <Widget class="row">
+                <Label class="label-col" text="player.level" />
+                <Slider class="grow" min="1" max="50" bind="player.level" />
+                <TextField style="width: 60px" bind="player.level" />
+                <Label class="value" bind="player.level" />
+            </Widget>
+            <Widget class="row">
+                <Label class="label-col" text="player.muted" />
+                <Toggle class="switch" label="Muted" bind="player.muted" />
+            </Widget>
+            <Widget name="volume-row" class="row">
+                <Label class="label-col" text="player.volume" />
+                <Slider name="volume-slider" class="grow" min="0" max="1" bind="player.volume" />
+                <Label name="volume-value" class="value" />
+            </Widget>
+        </Widget>
+        <Label name="greeting" class="greeting" text="" />
+        <Widget class="row">
+            <Button name="bind-reset" text="Reset the model from C++" />
+            <Button name="bind-level-up" class="ghost" text="level += 5" />
+        </Widget>
+    </Widget>
+
+    <Widget class="section">
+        <Label class="section-title" text="How it is wired" />
+        <Label class="code" text='Model model;
+auto&amp; name  = model.child("player").add&lt;std::string&gt;("name", "Ada");
+auto&amp; level = model.child("player").add&lt;int&gt;("level", 12);
+root.bindTree(model);          // resolves bind="player.name" etc. in the markup
+
+auto sub = name.subscribe([&amp;] { greeting.setText("Hello, " + name.get() + "!"); });
+level = level.get() + 5;       // the slider, field and label all move' />
+        <Label class="code" text='&lt;Slider min="1" max="50" bind="player.level" /&gt;
+&lt;TextField bind="player.level" /&gt;   &lt;!-- converted through text --&gt;' />
+    </Widget>
+</ui>

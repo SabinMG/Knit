@@ -1,0 +1,99 @@
+<!-- Knit demo: the structure. The look is in demo.css, the behaviour in DemoUi.cpp
+     (callbacks found by name and selector). -->
+<ui>
+    <style src="demo.css" />
+    <import name="VectorRow" src="vector-row.kui" />
+    <import name="Lane" src="lane.kui" />
+
+    <Widget name="header" class="header">
+        <Label class="title" text="Knit" />
+        <Label name="subtitle" class="muted small" text="UI from demo.kui  ·  look from demo.css  ·  behaviour in C++" />
+    </Widget>
+
+    <Widget class="body">
+        <Widget name="sidebar" class="sidebar">
+            <Label class="section-label" text="SCENE" />
+            <ScrollView name="items" class="grow">
+                <Label class="item" text="Main Camera" />
+                <Label class="item" text="Directional Light" />
+                <Label class="item selected" text="Player" />
+                <Label class="item" text="Terrain" />
+                <Label class="item" text="Water" />
+                <Label class="item" text="UI Canvas" />
+            </ScrollView>
+        </Widget>
+
+        <!-- The Object card is bound to the model (bind="..."), see DemoUi.cpp. -->
+        <ScrollView name="inspector" class="inspector">
+            <Widget class="card">
+                <Label class="heading" text="Object" />
+                <Widget class="row">
+                    <Label class="row-label" text="Name" />
+                    <TextField name="name" class="grow" placeholder="Name" bind="object.name" />
+                </Widget>
+                <Widget class="row">
+                    <Label class="row-label" text="Visible" />
+                    <Toggle name="visible" label="Shown in scene" bind="object.visible" />
+                </Widget>
+                <Widget class="row">
+                    <Label class="row-label" text="Scale" />
+                    <Label name="scale-value" class="value" text="1.00" />
+                    <Slider name="scale" class="grow" min="0.1" max="5" bind="object.scale" />
+                </Widget>
+                <Widget class="row">
+                    <Button name="add" text="Add object" />
+                    <Button name="delete" class="danger" text="Delete" />
+                </Widget>
+            </Widget>
+
+            <Widget class="card">
+                <Label class="heading" text="Transform" />
+                <use template="VectorRow" name="position">
+                    <set target="label" text="Position" />
+                    <set target="x" text="12.50" />
+                    <set target="z" text="-4.25" />
+                </use>
+                <use template="VectorRow" name="rotation">
+                    <set target="label" text="Rotation" />
+                    <set target="y" text="90.00" />
+                </use>
+                <use template="VectorRow" name="scale-row">
+                    <set target="label" text="Scale" />
+                    <set target="x" text="1.00" />
+                    <set target="y" text="1.00" />
+                    <set target="z" text="1.00" />
+                </use>
+            </Widget>
+
+            <Widget class="card">
+                <Label class="heading" text="justify-content" />
+                <use template="Lane"><set target="label" text="flex-start" /><set target="lane" class="flex-start" /></use>
+                <use template="Lane"><set target="label" text="center" /><set target="lane" class="center" /></use>
+                <use template="Lane"><set target="label" text="flex-end" /><set target="lane" class="flex-end" /></use>
+                <use template="Lane"><set target="label" text="space-between" /><set target="lane" class="space-between" /></use>
+                <use template="Lane"><set target="label" text="space-evenly" /><set target="lane" class="space-evenly" /></use>
+            </Widget>
+
+            <Widget class="card">
+                <Label class="heading" text="Styles" />
+                <Widget class="row">
+                    <Button name="primary" class="button primary" text="Primary" />
+                    <Button class="button" text="Secondary" />
+                    <Button class="button outline" text="Outline" />
+                    <Button class="button" text="Disabled" enabled="false" />
+                </Widget>
+                <Widget class="row">
+                    <Widget class="swatch" />
+                    <Widget class="swatch r4" />
+                    <Widget class="swatch r10" />
+                    <Widget class="swatch r20" />
+                    <Widget class="swatch leaf" />
+                </Widget>
+            </Widget>
+
+            <Widget class="footer">
+                <Label class="muted small" text="Edit demo.css while this runs: it reloads. The title bar shows what each change cost." />
+            </Widget>
+        </ScrollView>
+    </Widget>
+</ui>
