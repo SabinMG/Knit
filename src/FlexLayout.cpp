@@ -27,6 +27,10 @@ constexpr float kNaN = std::numeric_limits<float>::quiet_NaN();
 constexpr float kInf = std::numeric_limits<float>::infinity();
 
 bool defined(float v) { return !std::isnan(v); }
+/// A max size that limits anything: maxOf() gives infinity for `none`, which is "defined" but
+/// must not turn an unconstrained measurement into "at most infinity" (percentages of it would
+/// be infinite too).
+bool limits(float max) { return std::isfinite(max); }
 float orZero(float v) { return defined(v) ? v : 0.0f; }
 
 struct Edges {
@@ -206,8 +210,8 @@ private:
                     crossM = (it.align == Align::Stretch && crossMode == MeasureMode::Exactly) ? MeasureMode::Exactly
                                                                                                 : MeasureMode::AtMost;
                     // A max-width/height of its own limits it further (wrapped text wraps there).
-                    if (defined(it.maxCross) && it.maxCross < crossC) crossC = it.maxCross;
-                } else if (defined(it.maxCross)) {
+                    if (limits(it.maxCross) && it.maxCross < crossC) crossC = it.maxCross;
+                } else if (limits(it.maxCross)) {
                     crossC = it.maxCross;
                     crossM = MeasureMode::AtMost;
                 }
@@ -243,7 +247,7 @@ private:
                 it.cross = clampSize(innerCross - it.marginCross, it.minCross, it.maxCross);
             } else {
                 float avail = crossMode == MeasureMode::Undefined ? kNaN : std::max(0.0f, innerCross - it.marginCross);
-                if (defined(it.maxCross) && !(avail <= it.maxCross)) avail = it.maxCross; // NaN compares false
+                if (limits(it.maxCross) && !(avail <= it.maxCross)) avail = it.maxCross; // NaN compares false
                 const MeasureMode am = defined(avail) ? MeasureMode::AtMost : MeasureMode::Undefined;
                 const Vec2 m = row ? layoutNode(*it.e, it.target, MeasureMode::Exactly, avail, am, innerW, false)
                                    : layoutNode(*it.e, avail, am, it.target, MeasureMode::Exactly, innerW, false);

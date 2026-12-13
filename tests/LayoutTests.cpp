@@ -382,3 +382,22 @@ TEST_CASE("labels wrap to the width they get, unless white-space: nowrap") {
     CHECK(para.layout().width() == doctest::Approx(40));
     CHECK(para.layout().height() == doctest::Approx(12.5f * 4));
 }
+
+TEST_CASE("percentage bases inside a growing box resolve against its final size") {
+    // Regression: an item without max-height measured its cross size "at most infinity", so
+    // percentages inside resolved to infinity and the growing row collapsed to 0.
+    Fixture f;
+    auto& row = f.root.add<Widget>();
+    row.style().flexDirection = FlexDirection::Row;
+    row.style().flexGrow = 1;
+    row.add<Widget>().style().flexBasis = pct(75);
+    auto& column = row.add<Widget>();
+    column.style().flexBasis = pct(25);
+    auto& top = column.add<Widget>();
+    top.style().flexBasis = pct(25);
+    column.add<Widget>().style().flexBasis = pct(75);
+    f.doc.update({400, 300});
+    checkRect(row.layout(), 0, 0, 400, 300);
+    checkRect(column.layout(), 300, 0, 100, 300);
+    checkRect(top.layout(), 0, 0, 100, 75);
+}
