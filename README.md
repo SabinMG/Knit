@@ -10,6 +10,16 @@ of CSS, and built in any of three ways that share one API:
 | `.kui` markup (imports, `<use>`/`<set>`, custom types via a registry) | works |
 | Python (`import knit`, nanobind) | planned for 2027 (M7) |
 
+## Platforms
+| Platform | Compiler | Status |
+|---|---|---|
+| Linux | GCC, Clang | developed and tested here; CI builds and tests, including ASan + UBSan |
+| Windows | MSVC | CI builds the library and OpenGL backend and passes the tests |
+| macOS | Apple Clang | CI job set up, not verified yet |
+
+Renderers: OpenGL 3.3 (or OpenGL ES 3.0) and Vulkan. The library itself makes no graphics or
+windowing calls, so other renderers can be added. The examples use SDL3 for windows and input.
+
 ![Knit gallery](docs/images/gallery.png)
 
 <sub>`knit_gallery`: one page per widget and feature (text, buttons, toggles and sliders, text input,
