@@ -393,3 +393,26 @@ TEST_CASE("removed items leave the selection; clearItems empties the tree") {
     CHECK(t.selectedNames().empty());
     CHECK(t.selectionChanges == before + 1); // only clearItems notified (setSelection without notify)
 }
+
+TEST_CASE("scrollToItem works for items not laid out yet") {
+    // postLayout() runs before the global rects of new descendants are updated; scrolling must
+    // use layout positions (regression: the view stayed at the top).
+    test::Sim s;
+    auto& tree = s.doc.root().add<TreeView>();
+    tree.style().height = px(200);
+    TreeItem* last = nullptr;
+    for (int i = 0; i < 50; ++i) last = &tree.addItem("item " + std::to_string(i));
+    tree.scrollToItem(*last); // before the first layout
+    s.frame();
+    s.frame();
+    CHECK(tree.scrollOffset() == doctest::Approx(tree.maxScrollOffset()));
+
+    TreeItem& parent = tree.item(3); // a nested item added later, inside a folded parent
+    TreeItem& deep = parent.addItem("deep");
+    tree.scrollToItem(deep); // reveals and scrolls up to it
+    s.frame();
+    CHECK(parent.expanded());
+    const Rect view = tree.globalRect();
+    CHECK(deep.row().globalRect().min.y >= view.min.y);
+    CHECK(deep.row().globalRect().max.y <= view.max.y);
+}

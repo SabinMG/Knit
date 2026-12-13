@@ -97,10 +97,22 @@ ScrollView& ScrollView::setScrollOffset(float offset) {
 }
 
 void ScrollView::scrollIntoView(const Widget& descendant) {
-    const Rect view = m_viewport->contentRect().translate(m_viewport->globalRect().min);
-    const Rect r = descendant.globalRect();
-    if (r.min.y < view.min.y) setScrollOffset(m_offset - (view.min.y - r.min.y));
-    else if (r.max.y > view.max.y) setScrollOffset(m_offset + std::min(r.max.y - view.max.y, r.min.y - view.min.y));
+    // Positions from the layout boxes (parent-relative), not globalRect(): this also runs from
+    // postLayout() hooks, where the global rects of new descendants aren't updated yet.
+    float top = 0.0f;
+    const Widget* w = &descendant;
+    while (w && w != m_content) {
+        top += w->layout().min.y;
+        const Widget* parent = w->parent();
+        if (parent && parent != m_content) top -= parent->childrenOffset().y; // nested scrolling
+        w = parent;
+    }
+    if (!w) return; // not inside this view
+    top += m_content->layout().min.y; // in the viewport's box, unscrolled
+    const float bottom = top + descendant.layout().height();
+    const Rect view = m_viewport->contentRect();
+    if (top < view.min.y + m_offset) setScrollOffset(top - view.min.y);
+    else if (bottom > view.max.y + m_offset) setScrollOffset(std::min(bottom - view.max.y, top - view.min.y));
 }
 
 void ScrollView::defaultAction(Event& e) {
