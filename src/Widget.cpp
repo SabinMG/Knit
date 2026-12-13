@@ -98,6 +98,9 @@ void Widget::setDocument(Document* doc) {
         onDetach(*old);
     }
     m_document = doc;
+    // Layout state belongs to the old document's engine, which may be a different kind.
+    m_layoutData.reset();
+    m_layoutDirty = true;
     if (doc && !m_styleSheets.empty()) doc->registerSheetOwner(*this);
     for (auto& c : m_children) c->setDocument(doc);
     if (doc) onAttach(*doc);

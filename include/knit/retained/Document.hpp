@@ -172,9 +172,17 @@ public:
     /// no texture host or the image is empty. Used by Image::paintContent().
     [[nodiscard]] std::optional<TextureId> textureFor(const std::shared_ptr<ImageSource>& source);
 
-    /// Replaces the layout engine (the default is makeFlexLayoutEngine()). Engines' per-element
-    /// state is dropped and the whole tree is laid out again on the next update().
+    /// Replaces the layout engine: makeFlexLayoutEngine() (built in), makeYogaLayoutEngine()
+    /// (Knit::yoga) or your own. Engines' per-element state is dropped and the whole tree is laid
+    /// out again on the next update(). nullptr restores the default engine.
     void setLayoutEngine(std::unique_ptr<LayoutEngine> engine);
+    /// Makes the engine that documents created afterwards start with (and that
+    /// setLayoutEngine(nullptr) restores). The built-in flexbox engine unless changed; an empty
+    /// function restores that. Set it at startup, before making documents:
+    ///     Document::setDefaultLayoutEngine([] { return makeYogaLayoutEngine(); });
+    static void setDefaultLayoutEngine(std::function<std::unique_ptr<LayoutEngine>()> factory);
+    /// An engine made by the current default (see setDefaultLayoutEngine).
+    [[nodiscard]] static std::unique_ptr<LayoutEngine> makeDefaultLayoutEngine();
     [[nodiscard]] LayoutEngine& layoutEngine() noexcept { return *m_layoutEngine; }
     [[nodiscard]] Vec2 size() const noexcept { return m_size; }
 

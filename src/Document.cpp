@@ -10,7 +10,7 @@
 
 namespace knit::retained {
 
-Document::Document() : m_layoutEngine(makeFlexLayoutEngine()), m_theme(defaultTheme()) {
+Document::Document() : m_layoutEngine(makeDefaultLayoutEngine()), m_theme(defaultTheme()) {
     m_themeSeenVersion = m_theme->version();
     m_root.setDocument(this);
 }
@@ -81,8 +81,25 @@ void Document::destroyReleasedTextures() {
     });
 }
 
+namespace {
+std::function<std::unique_ptr<LayoutEngine>()>& defaultEngineFactory() {
+    static std::function<std::unique_ptr<LayoutEngine>()> factory;
+    return factory;
+}
+} // namespace
+
+void Document::setDefaultLayoutEngine(std::function<std::unique_ptr<LayoutEngine>()> factory) {
+    defaultEngineFactory() = std::move(factory);
+}
+
+std::unique_ptr<LayoutEngine> Document::makeDefaultLayoutEngine() {
+    if (const auto& factory = defaultEngineFactory())
+        if (auto engine = factory()) return engine;
+    return makeFlexLayoutEngine();
+}
+
 void Document::setLayoutEngine(std::unique_ptr<LayoutEngine> engine) {
-    if (!engine) engine = makeFlexLayoutEngine();
+    if (!engine) engine = makeDefaultLayoutEngine();
     m_layoutEngine = std::move(engine);
     m_root.forEach([](Widget& e) {
         e.m_layoutData.reset();
