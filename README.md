@@ -1,8 +1,14 @@
 # Knit
 
-**Status: in progress.** Widget tree, flexbox layout, cached painting, CSS style sheets,
-events, controls (Button, Toggle, Slider, TextField, ScrollView, Image, SplitView, TreeView, VirtualList), `.kui` markup and data
-binding work (M1–M6); Python bindings come last. Roadmap: [docs/plan.md](docs/plan.md).
+A retained-mode C++20 UI library: UI is a tree of widgets, laid out with flexbox, styled with a subset
+of CSS, and built in any of three ways that share one API:
+
+| Way | Status |
+|---|---|
+| C++ code (`add<T>()` builder) | works |
+| CSS style sheets (selectors, cascade, `var()`, hot reload) | works |
+| `.kui` markup (imports, `<use>`/`<set>`, custom types via a registry) | works |
+| Python (`import knit`, nanobind) | planned (M7) |
 
 ![Knit gallery](docs/images/gallery.png)
 
@@ -15,16 +21,7 @@ accent colours done with CSS variables, and live frame costs on the overview.</s
 |---|
 | ![Knit demo](docs/images/retained.png) |
 
-A retained-mode C++20 UI library: UI is a tree of widgets, laid out with flexbox, styled with a subset
-of CSS, and built in any of three ways that share one API:
-
-| Way | Status |
-|---|---|
-| C++ code (`add<T>()` builder) | works |
-| CSS style sheets (selectors, cascade, `var()`, hot reload) | works |
-| `.kui` markup (imports, `<use>`/`<set>`, custom types via a registry) | works |
-| Python (`import knit`, nanobind) | planned (M7) |
-
+Building UI in code:
 ```cpp
 #include <knit/retained/Retained.hpp>
 using namespace knit::retained;
@@ -218,6 +215,11 @@ distance (any radius per corner, optional outline) and uses it as anti-aliased c
 `knit::Vertex` is drawn as colour × texture × coverage, where coverage is 1 for text and plain
 images, so rounded images are the same shape quad on the image's texture. A custom renderer
 implements that one formula; the shaders in `backends/` are about 40 lines each.
+
+## Status
+In progress. Widget tree, flexbox layout, cached painting, CSS style sheets,
+events, controls (Button, Toggle, Slider, TextField, ScrollView, Image, SplitView, TreeView, VirtualList), `.kui` markup and data
+binding work (M1–M6); Python bindings come last. Roadmap: [docs/plan.md](docs/plan.md).
 
 ## How it was built
 Knit was designed and directed by its author and implemented with heavy AI assistance (Claude,
