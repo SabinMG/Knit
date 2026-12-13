@@ -59,9 +59,12 @@ the light theme (`.theme-light`) and accent colours (`.accent-*`) are classes on
 in `TextWidget` (`wrapText`, shared by measure and paint) and a flex fix (non-stretched items were
 measured at the container's width, ignoring their own max-width).
 
+Paint culling (done right after): widgets entirely outside their clip (an ancestor's
+`overflow: hidden`, or the display) are neither recorded nor copied; their paint flag waits until
+they scroll into view, and a clipping widget out of view skips its subtree. `stats().widgetsCulled`
+counts them. The Scrolling page went from ~23.6k to ~4.5k vertices.
+
 Seen while building it (not done yet):
-- Clipped content is still painted: a ScrollView with 200 rows sends all of them to the renderer
-  (~23k vertices on the Scrolling page). Paint culling against the clip rect would fix it.
 - No monospace font for code snippets (only Inter ships); no `font-family` property.
 - No pointer cursor on clickable non-buttons (nav items, accent dots); `cursor` isn't a CSS property.
 - Selectors like `.page-view .knit-scroll-view__content` reach nested ScrollViews too (plain CSS

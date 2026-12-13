@@ -112,9 +112,14 @@ TEST_CASE("paint reuses cached geometry when scrolling and when siblings move") 
     f.move(50, 50);
     f.wheel(-1);
     f.doc.paint();
-    CHECK(f.doc.stats().widgetsRepainted == 1); // the scroll bar's thumb, nothing else
-    CHECK(f.doc.paint().totalIndices() == indices);
+    // The scroll bar's thumb, plus row 4, seen for the first time (hidden rows aren't recorded).
+    CHECK(f.doc.stats().widgetsRepainted == 2);
+    CHECK(f.doc.paint().totalIndices() == indices); // as many rows in view as before
     (void)y0;
+    // Back up over rows already recorded: only the thumb is recorded again.
+    f.wheel(1);
+    f.doc.paint();
+    CHECK(f.doc.stats().widgetsRepainted == 1);
 
     // One row changes colour: only it is recorded again.
     f.rows[3]->style().backgroundColor = knit::Color{0, 0, 200, 255};
@@ -127,5 +132,28 @@ TEST_CASE("paint reuses cached geometry when scrolling and when siblings move") 
     f.doc.update(f.size);
     f.doc.paint();
     CHECK(f.doc.stats().widgetsRepainted <= 3); // row 0, and the bar (and its view if resized)
-    CHECK(f.doc.stats().widgetsReused >= 9);
+    CHECK(f.doc.stats().widgetsReused + f.doc.stats().widgetsCulled >= 9); // copied, or out of view
+}
+
+TEST_CASE("paint skips widgets outside their clip, and draws them once they scroll in") {
+    ScrollFixture f; // 100 px view, ten 30 px rows: rows 0–3 visible
+    for (Widget* r : f.rows) r->style().backgroundColor = knit::Color{200, 0, 0, 255};
+    f.doc.update(f.size);
+    f.doc.paint();
+    CHECK(f.doc.stats().widgetsCulled == 6);
+
+    // A hidden row changes colour: nothing visible changes, and it stays waiting.
+    f.rows[9]->style().backgroundColor = knit::Color{0, 200, 0, 255};
+    f.doc.update(f.size);
+    f.doc.paint();
+    CHECK(f.doc.stats().widgetsRepainted == 0);
+
+    // Scrolled to the end it is drawn, in its new colour.
+    f.view.setScrollOffset(1000);
+    f.doc.update(f.size);
+    const DrawData& d = f.doc.paint();
+    CHECK(f.doc.stats().widgetsCulled == 6); // rows 0–5 are now above the view
+    bool green = false;
+    for (const auto& v : d.lists[0]->vertices()) green = green || (v.color.g == 200 && v.color.r == 0);
+    CHECK(green);
 }

@@ -43,6 +43,7 @@ const DrawData& Document::paint() {
     }
     m_stats.widgetsRepainted = 0;
     m_stats.widgetsReused = 0;
+    m_stats.widgetsCulled = 0;
     // Nothing changed: the finished list is still valid. An atlas change (new glyphs, growth)
     // needs the list composed again (uvs are normalised by atlas size), but no re-recording.
     if (!m_needsRepaint && atlas->version() == m_paintedAtlasVersion && atlas == m_drawData.atlas) return m_drawData;
@@ -137,6 +138,18 @@ void Document::paintWidget(Widget& e, float parentAlpha) {
     if (alpha <= 0.0f) return;
 
     const Rect box = scaled(e.globalRect(), m_scale);
+    // Culling: a widget entirely outside the current clip (an ancestor's overflow: hidden, or
+    // the display) adds nothing visible, so it isn't recorded or copied. Its paint flag stays
+    // set, so it is recorded when it scrolls into view. The margin covers anti-aliasing fringes.
+    // Children can extend past their parent's box, so they are still visited, unless this
+    // widget clips them to its own box.
+    const float cullMargin = 2.0f * m_scale;
+    if (!box.expand(cullMargin).overlaps(m_drawList.clip())) {
+        ++m_stats.widgetsCulled;
+        if (s.overflow == Overflow::Hidden) return;
+        for (std::size_t i = 0; i < e.childCount(); ++i) paintWidget(e.child(i), alpha);
+        return;
+    }
     if (s.visibility == Visibility::Visible) {
         PaintCache* c = e.m_paintCache.get();
         const Rect content = scaled(e.contentRect().translate(e.globalRect().min), m_scale).translate(Vec2{} - box.min);

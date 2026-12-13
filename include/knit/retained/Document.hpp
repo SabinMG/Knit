@@ -31,6 +31,7 @@ struct UpdateStats {
     std::size_t measures = 0;        ///< measure passes that missed the cache
     std::size_t widgetsRepainted = 0; ///< set by paint(): widgets whose geometry was recorded again
     std::size_t widgetsReused = 0;    ///< set by paint(): widgets whose cached geometry was copied
+    std::size_t widgetsCulled = 0;    ///< set by paint(): widgets skipped as outside their clip
 };
 
 /// Picks the font for a logical size and style. Return a font created at exactly that size
