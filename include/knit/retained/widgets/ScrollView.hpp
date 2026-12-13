@@ -38,15 +38,18 @@ public:
 protected:
     void defaultAction(Event& e) override;
     void postLayout() override;
-
-private:
-    friend class ScrollBar;
+    /// Called whenever the offset changes (wheel, bar, code, or clamping after layout). For
+    /// subclasses that show content depending on what is in view (VirtualList).
+    virtual void scrollChanged() {}
 
     Widget* m_viewport = nullptr;
     Widget* m_content = nullptr;
     Widget* m_bar = nullptr;
     float m_offset = 0.0f;
     float m_wheelStep = 40.0f;
+
+private:
+    friend class ScrollBar;
 };
 
 } // namespace knit::retained

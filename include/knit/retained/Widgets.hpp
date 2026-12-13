@@ -12,3 +12,4 @@
 #include "knit/retained/widgets/TextWidget.hpp"
 #include "knit/retained/widgets/Toggle.hpp"
 #include "knit/retained/widgets/TreeView.hpp"
+#include "knit/retained/widgets/VirtualList.hpp"

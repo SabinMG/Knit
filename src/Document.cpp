@@ -93,12 +93,16 @@ void Document::setLayoutEngine(std::unique_ptr<LayoutEngine> engine) {
 void Document::update(Vec2 size) {
     m_stats = {};
     checkSheetVersions();
-    if (m_root.m_childStyleDirty || m_root.m_styleDirty) resolveStyles(m_root, nullptr, false);
     if (size != m_size) {
         m_size = size;
         m_root.markLayoutDirty();
     }
-    if (m_root.m_layoutDirty) {
+    // A postLayout() hook may change the tree (a VirtualList adding the rows that came into
+    // view, a SplitView applying weights): style and lay out again, a few times at most, so
+    // the frame shows the settled result.
+    for (int pass = 0; pass < 4; ++pass) {
+        if (m_root.m_childStyleDirty || m_root.m_styleDirty) resolveStyles(m_root, nullptr, false);
+        if (!m_root.m_layoutDirty) break;
         m_root.m_layout = Rect::xywh(0, 0, size.x, size.y);
         m_layoutEngine->layout(m_root, size, m_stats);
         m_root.forEach([](Widget& e) { e.m_layoutDirty = false; }); // whatever the engine skipped

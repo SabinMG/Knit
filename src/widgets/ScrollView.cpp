@@ -93,6 +93,7 @@ ScrollView& ScrollView::setScrollOffset(float offset) {
     m_offset = offset;
     m_viewport->setChildrenOffset({0.0f, m_offset});
     m_bar->markRepaint();
+    scrollChanged();
     return *this;
 }
 
@@ -129,6 +130,7 @@ void ScrollView::postLayout() {
     m_offset = std::clamp(m_offset, 0.0f, maxScrollOffset());
     if (m_offset != before || m_viewport->childrenOffset().y != m_offset) m_viewport->setChildrenOffset({0.0f, m_offset});
     m_bar->markRepaint();
+    if (m_offset != before) scrollChanged();
 }
 
 } // namespace knit::retained

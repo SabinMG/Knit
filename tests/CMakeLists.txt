@@ -13,6 +13,7 @@ add_executable(knit_tests
     StyleTests.cpp
     ScrollViewTests.cpp
     SplitViewTests.cpp
+    VirtualListTests.cpp
     StyleSheetTests.cpp
     TreeViewTests.cpp
     WidgetTests.cpp)

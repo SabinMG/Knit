@@ -186,6 +186,21 @@ WidgetRegistry::WidgetRegistry() {
             s.setMinPaneSize(size);
             return true;
         });
+    {
+        auto number = [](auto setter) {
+            return [setter](VirtualList& l, std::string_view v, std::string* err) {
+                float f = 0.0f;
+                if (!parseFloat(v, f, err)) return false;
+                setter(l, f);
+                return true;
+            };
+        };
+        add<VirtualList>("VirtualList")
+            .attribute<VirtualList>("item-height", number([](VirtualList& l, float f) { l.setItemHeight(f); }))
+            .attribute<VirtualList>("item-width", number([](VirtualList& l, float f) { l.setItemWidth(f); }))
+            .attribute<VirtualList>("gap", number([](VirtualList& l, float f) { l.setGap(f); }))
+            .attribute<VirtualList>("overscan", number([](VirtualList& l, float f) { l.setOverscan(static_cast<int>(f)); }));
+    }
     add<TreeView>("TreeView")
         .attribute<TreeView>("selection",
                              [](TreeView& t, std::string_view v, std::string* err) {

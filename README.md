@@ -131,6 +131,17 @@ tree.addItem("Scene").addItem("Cube").setData(cubeId);
 tree.onDrop([&](const TreeDrop& d) { return scene.move(d); });  // true: the tree moves the items too
 ```
 
+`VirtualList` scrolls through any number of items while only the ones in view exist as widgets;
+the rest are data. Give it a fixed item size and two callbacks, one that makes an item widget
+and one that fills it for an index; widgets leaving the view are reused for the ones coming in.
+With an item width it is a grid.
+```cpp
+auto& list = root.add<VirtualList>().setItemHeight(24);
+list.setItems([] { return std::make_unique<Label>(); },
+              [&](Widget& w, std::size_t i) { static_cast<Label&>(w).setText(names[i]); });
+list.setItemCount(names.size());
+```
+
 Events go through a capture phase (root → target) and then a bubble phase (target → root), as in
 the DOM. Controls' behaviour runs as default actions, which a callback can `preventDefault()`.
 ```cpp

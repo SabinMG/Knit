@@ -100,6 +100,16 @@ Not done: virtualised rows (every item is a widget; fine for hundreds, not 100k)
 beyond `onExpand`, drop auto-scroll near the edges, type-to-find, a fixed-pixel pane mode for
 SplitView (panes are proportional; a sidebar grows with the window), collapse-to-zero panes.
 
+VirtualList (2026-12-13): a ScrollView whose content is as tall as all rows, with only the
+items in view (plus `overscan` rows) as absolutely placed widgets, reused as they scroll out.
+Fixed item size; list or grid (item width → columns). make/bind callbacks; refresh,
+refreshItem, scrollToIndex, indexOf, forEachItem. Supporting changes: `ScrollView::scrollChanged()`
+(virtual, called when the offset changes, so rows appear in the frame that scrolled);
+`Document::update` styles and lays out again (up to 4 passes) when postLayout() hooks dirty the
+tree, so the frame shows the settled result; `Image::setSource(shared_ptr<ImageSource>)` so many
+Image widgets share one decode and texture. Not done: variable item heights, horizontal lists,
+keeping focus on an item that scrolls out (its widget is reused).
+
 Seen while building it (not done yet):
 - No monospace font for code snippets (only Inter ships); no `font-family` property.
 - The gallery had an `.avatar` class already (contacts), which the new images page reused by
