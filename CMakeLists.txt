@@ -91,7 +91,7 @@ knit_target_options(knit_retained)
 
 # ---- Renderer backends (optional; they depend only on Knit::core) ---------------------------
 if(KNIT_BUILD_OPENGL_BACKEND OR KNIT_BUILD_EXAMPLES)
-    add_subdirectory(backends/opengl)   # the demo draws with it
+    add_subdirectory(backends/opengl)   # the examples draw with it
 endif()
 if(KNIT_BUILD_VULKAN_BACKEND)
     add_subdirectory(backends/vulkan)

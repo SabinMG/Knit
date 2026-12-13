@@ -188,6 +188,7 @@ gives a Debug build; add `-DCMAKE_BUILD_TYPE=Release` for an optimised one. The 
 ```bash
 ./build/release/bin/knit_gallery [--page layout] [--light] [--scale S] [--capture out.png]
 ./build/release/bin/knit_demo [--scale S] [--ui file.kui] [--scroll px] [--capture out.png]
+./build/release/bin/knit_photos [FOLDER] [--open N] [--scale S] [--capture out.png]  # staggered photo grid + full view
 ```
 SDL3 (demo only) and doctest (tests only) are found or fetched. Options: `KNIT_BUILD_EXAMPLES`,
 `KNIT_BUILD_TESTS`, `KNIT_BUILD_OPENGL_BACKEND`, `KNIT_BUILD_VULKAN_BACKEND` (needs Vulkan),

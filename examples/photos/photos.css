@@ -1,0 +1,92 @@
+/* knit_photos style sheet. Edit while knit_photos runs: it reloads. */
+
+:root {
+    --bg: #111214;
+    --card: #1c1d21;
+    --line: #2b2d33;
+    --text: #e8e9ec;
+    --muted: #8e939d;
+    --accent: #5b7cfa;
+    background-color: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    flex-direction: column;
+}
+
+.hidden { display: none; }
+
+.topbar {
+    flex-direction: row;
+    align-items: center;
+    column-gap: 12px;
+    height: 52px;
+    padding: 0 24px;
+    border-bottom-width: 1px;
+    border-color: var(--line);
+    flex-shrink: 0;
+}
+.app-title { font-size: 17px; font-weight: 600; }
+.count { color: var(--muted); }
+
+.grid-view { flex-grow: 1; }
+/* Keep in step with Photos.cpp (kGridPadding, kGap): the column count is worked out there. */
+.grid { flex-direction: row; align-items: flex-start; column-gap: 14px; padding: 24px; }
+.column { flex-grow: 1; flex-basis: 0; min-width: 0; row-gap: 14px; }
+
+.tile {
+    border-radius: 10px;
+    background-color: var(--card);
+    border-width: 2px;
+    border-color: transparent;
+}
+.tile:hover { border-color: var(--accent); }
+.thumb { width: 100%; border-radius: 8px; } /* rounds the picture itself (overflow clips square) */
+/* The title shows over the bottom of the picture while the pointer is on it. */
+.caption {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 8px 10px;
+    border-radius: 0 0 8px 8px;
+    background-color: rgba(0, 0, 0, 0.55);
+}
+.tile:hover > .caption { display: flex; }
+.caption-title { color: #ffffff; font-weight: 600; }
+.empty { color: var(--muted); padding: 24px; }
+
+/* ---- Full view ----------------------------------------------------------------------------- */
+.viewer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(6, 6, 8, 0.96);
+}
+.viewer-bar { flex-direction: row; align-items: center; column-gap: 14px; height: 52px; padding: 0 20px; flex-shrink: 0; }
+.viewer-title { font-size: 15px; font-weight: 600; }
+.viewer-meta { color: var(--muted); }
+.spacer { flex-grow: 1; }
+.viewer-button {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    padding: 6px 14px;
+}
+.viewer-button:hover { background-color: rgba(255, 255, 255, 0.16); }
+.viewer-stage { flex-grow: 1; flex-direction: row; align-items: center; column-gap: 12px; padding: 0 16px; min-height: 0; }
+.viewer-image { flex-grow: 1; height: 100%; min-width: 0; object-fit: contain; border-radius: 6px; }
+.viewer-nav {
+    width: 48px;
+    height: 48px;
+    border-radius: 24px;
+    font-size: 26px;
+    background-color: rgba(255, 255, 255, 0.08);
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+}
+.viewer-nav:hover { background-color: rgba(255, 255, 255, 0.18); }
+.viewer-nav:disabled { opacity: 0.25; }
+.viewer-hint { color: var(--muted); align-self: center; padding: 12px; flex-shrink: 0; }

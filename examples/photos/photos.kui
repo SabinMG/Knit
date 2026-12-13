@@ -1,0 +1,30 @@
+<!-- knit_photos: a staggered grid of pictures and a full view. The look is in photos.css; the
+     columns are filled from code (Photos.cpp), because their count depends on the window width. -->
+<ui>
+    <style src="photos.css" />
+    <Widget class="topbar">
+        <Label class="app-title" text="Photos" />
+        <Label name="count" class="count" />
+    </Widget>
+    <ScrollView name="grid-view" class="grid-view">
+        <Widget name="grid" class="grid" />
+        <Label name="empty" class="empty" text="No pictures in this folder." />
+    </ScrollView>
+
+    <!-- Full view: last child of the root, so it draws over the grid and gets the clicks. -->
+    <Widget name="viewer" class="viewer hidden">
+        <Widget class="viewer-bar">
+            <Label name="viewer-title" class="viewer-title" />
+            <Label name="viewer-size" class="viewer-meta" />
+            <Widget class="spacer" />
+            <Label name="viewer-index" class="viewer-meta" />
+            <Button name="viewer-close" class="viewer-button" text="Close" />
+        </Widget>
+        <Widget class="viewer-stage">
+            <Button name="viewer-prev" class="viewer-nav" text="‹" />
+            <Image name="viewer-image" class="viewer-image" />
+            <Button name="viewer-next" class="viewer-nav" text="›" />
+        </Widget>
+        <Label class="viewer-hint" text="← → to move · Esc to close" />
+    </Widget>
+</ui>
