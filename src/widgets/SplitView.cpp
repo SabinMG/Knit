@@ -52,9 +52,13 @@ void SplitView::applyWeights() {
         m_weights[i] /= sum;
         Widget& c = child(i);
         Style& s = c.style();
-        s.flexGrow = m_weights[i];
+        // Each child starts at its share of the inner size and the gaps are taken from all in
+        // proportion (shrinking is weighted by basis), so sizes follow the weights exactly.
+        // Unlike growing from a zero basis, this doesn't depend on how an engine combines
+        // min sizes with growing (Yoga clamps the basis to the min size first; CSS doesn't).
+        s.flexGrow = 0.0f;
         s.flexShrink = 1.0f;
-        s.flexBasis = px(0.0f);
+        s.flexBasis = pct(m_weights[i] * 100.0f);
         // Along the axis a child never gets less than the minimum, from layout or a drag.
         (m_axis == Axis::Row ? s.minWidth : s.minHeight) = px(m_minPaneSize);
         (m_axis == Axis::Row ? s.minHeight : s.minWidth) = px(0.0f);
