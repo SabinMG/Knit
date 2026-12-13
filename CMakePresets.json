@@ -1,0 +1,58 @@
+{
+    "version": 3,
+    "cmakeMinimumRequired": { "major": 3, "minor": 21, "patch": 0 },
+    "configurePresets": [
+        {
+            "name": "base",
+            "hidden": true,
+            "binaryDir": "${sourceDir}/build/${presetName}",
+            "cacheVariables": { "CMAKE_EXPORT_COMPILE_COMMANDS": "ON" }
+        },
+        {
+            "name": "debug",
+            "displayName": "Debug",
+            "description": "No optimisation, full debug info: for stepping through code",
+            "inherits": "base",
+            "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+        },
+        {
+            "name": "release",
+            "displayName": "Release",
+            "description": "Optimised (-O3 / /O2): for running the examples and measuring speed",
+            "inherits": "base",
+            "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+        },
+        {
+            "name": "relwithdebinfo",
+            "displayName": "Release with debug info",
+            "description": "Optimised with debug info: for profiling",
+            "inherits": "base",
+            "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo" }
+        },
+        {
+            "name": "asan",
+            "displayName": "Debug + AddressSanitizer + UBSan",
+            "description": "Memory and undefined-behaviour checks (GCC/Clang)",
+            "inherits": "base",
+            "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "KNIT_SANITIZE": "address,undefined" }
+        }
+    ],
+    "buildPresets": [
+        { "name": "debug", "configurePreset": "debug", "configuration": "Debug" },
+        { "name": "release", "configurePreset": "release", "configuration": "Release" },
+        { "name": "relwithdebinfo", "configurePreset": "relwithdebinfo", "configuration": "RelWithDebInfo" },
+        { "name": "asan", "configurePreset": "asan", "configuration": "Debug" }
+    ],
+    "testPresets": [
+        { "name": "debug", "configurePreset": "debug", "configuration": "Debug", "output": { "outputOnFailure": true } },
+        { "name": "release", "configurePreset": "release", "configuration": "Release", "output": { "outputOnFailure": true } },
+        { "name": "relwithdebinfo", "configurePreset": "relwithdebinfo", "configuration": "RelWithDebInfo", "output": { "outputOnFailure": true } },
+        {
+            "name": "asan",
+            "configurePreset": "asan",
+            "configuration": "Debug",
+            "output": { "outputOnFailure": true },
+            "environment": { "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1" }
+        }
+    ]
+}

@@ -177,11 +177,17 @@ engine is the default, and a Yoga adapter can be added later (see `LayoutEngine.
 
 ## Build
 ```bash
-cmake -S . -B build
-cmake --build build -j
-ctest --test-dir build          # or ./build/bin/knit_tests (headless)
-./build/bin/knit_gallery [--page layout] [--light] [--scale S] [--capture out.png]
-./build/bin/knit_demo [--scale S] [--ui file.kui] [--scroll px] [--capture out.png]
+cmake --preset release          # or debug, relwithdebinfo, asan (AddressSanitizer + UBSan)
+cmake --build --preset release -j
+ctest --preset release          # or ./build/release/bin/knit_tests (headless)
+./build/release/bin/knit_gallery
+```
+Each preset builds in its own folder under `build/` (`build/release`, `build/debug`, ...). Use `release` to run the examples: a
+debug build is unoptimised and several times slower. Without presets, `cmake -S . -B build/custom`
+gives a Debug build; add `-DCMAKE_BUILD_TYPE=Release` for an optimised one. The other examples:
+```bash
+./build/release/bin/knit_gallery [--page layout] [--light] [--scale S] [--capture out.png]
+./build/release/bin/knit_demo [--scale S] [--ui file.kui] [--scroll px] [--capture out.png]
 ```
 SDL3 (demo only) and doctest (tests only) are found or fetched. Options: `KNIT_BUILD_EXAMPLES`,
 `KNIT_BUILD_TESTS`, `KNIT_BUILD_OPENGL_BACKEND`, `KNIT_BUILD_VULKAN_BACKEND` (needs Vulkan),
